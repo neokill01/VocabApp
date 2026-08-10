@@ -7,6 +7,8 @@ import androidx.navigation.compose.composable
 import com.vocabapp.ui.auth.LoginScreen
 import com.vocabapp.ui.auth.RegisterScreen
 import com.vocabapp.ui.home.HomeScreen
+import com.vocabapp.ui.learn.LearnScreen
+import com.vocabapp.ui.quiz.QuizScreen
 
 object Routes {
     const val LOGIN = "login"
@@ -55,6 +57,18 @@ fun AppNavGraph(
                         popUpTo(0) { inclusive = true }
                     }
                 }
+            )
+        }
+
+        composable(Routes.LEARN) {
+            LearnScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.QUIZ) {
+            QuizScreen(
+                onBack = { navController.popBackStack() }
             )
         }
     }
