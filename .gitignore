@@ -1,0 +1,19 @@
+# Android
+*.iml
+.gradle/
+/local.properties
+.idea/
+.DS_Store
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Server
+server/node_modules/
+server/dist/
+server/.env
+
+# General
+*.log
+.DS_Store
