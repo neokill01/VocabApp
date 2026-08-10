@@ -9,6 +9,7 @@ import com.vocabapp.ui.auth.RegisterScreen
 import com.vocabapp.ui.home.HomeScreen
 import com.vocabapp.ui.learn.LearnScreen
 import com.vocabapp.ui.quiz.QuizScreen
+import com.vocabapp.ui.stats.StatsScreen
 
 object Routes {
     const val LOGIN = "login"
@@ -68,6 +69,12 @@ fun AppNavGraph(
 
         composable(Routes.QUIZ) {
             QuizScreen(
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.STATS) {
+            StatsScreen(
                 onBack = { navController.popBackStack() }
             )
         }
