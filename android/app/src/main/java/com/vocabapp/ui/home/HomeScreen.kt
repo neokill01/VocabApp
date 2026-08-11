@@ -41,7 +41,10 @@ fun HomeScreen(
                     IconButton(onClick = { viewModel.refresh() }) {
                         Icon(Icons.Default.Refresh, contentDescription = "刷新")
                     }
-                    IconButton(onClick = onLogout) {
+                    IconButton(onClick = {
+                        viewModel.logout()
+                        onLogout()
+                    }) {
                         Icon(Icons.Default.Logout, contentDescription = "退出")
                     }
                 },
