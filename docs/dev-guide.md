@@ -82,7 +82,7 @@ VocabApp/
 │   ├── app/src/main/java/com/vocabapp/
 │   │   ├── data/
 │   │   │   ├── api/             # Retrofit 接口定义 + OkHttp 配置
-│   │   │   ├── local/           # DataStore Token 管理 + SHA-256 哈希
+│   │   │   ├── local/           # DataStore Token 管理 + SHA-256 哈希 + TTSManager
 │   │   │   ├── model/           # 数据类（请求/响应模型）
 │   │   │   └── repository/      # 数据仓库层（封装 API 调用）
 │   │   ├── di/AppModule.kt      # Hilt 依赖注入模块
@@ -92,7 +92,7 @@ VocabApp/
 │   │   │   ├── learn/           # 闪卡学习
 │   │   │   ├── quiz/            # 练习模式
 │   │   │   ├── stats/           # 学习统计
-│   │   │   ├── components/      # 通用组件（FlashCard）
+│   │   │   ├── components/      # 通用组件（FlashCard, SpeakerButton）
 │   │   │   ├── navigation/      # 导航图
 │   │   │   └── theme/           # Material 3 主题
 │   │   └── viewmodel/           # ViewModel 层
@@ -228,7 +228,59 @@ class XxxViewModel @Inject constructor(
 }
 ```
 
-## 7. 数据库
+## 7. 新增功能说明
+
+### 7.1 语音发音功能 (TTS)
+
+**组件说明**：
+- `TTSManager`：封装 Android TTS 引擎，提供单词发音能力
+- `SpeakerButton`：可复用的发音按钮组件，支持加载状态和错误处理
+
+**使用场景**：
+- 首页今日单词列表
+- 闪卡学习页面
+- 练习模式页面
+
+**实现要点**：
+```kotlin
+// TTSManager 使用单例模式，通过 Hilt 注入
+@Singleton
+class TTSManager @Inject constructor(
+    @ApplicationContext private val context: Context
+) {
+    fun speak(text: String) {
+        // 使用 Android TextToSpeech API
+    }
+}
+
+// SpeakerButton 组件
+SpeakerButton(
+    word = "example",
+    modifier = Modifier.size(48.dp)
+)
+```
+
+### 7.2 冷启动优化
+
+**问题**：APP 冷启动时，即使用户已登录，也会先显示登录页面
+
+**解决方案**：在 `MainActivity.onCreate()` 中检查 Token 状态
+
+```kotlin
+// MainActivity.kt
+val tokenManager = TokenManager(this)
+val isLoggedIn = runBlocking {
+    tokenManager.token.first() != null
+}
+val startDestination = if (isLoggedIn) Routes.HOME else Routes.LOGIN
+```
+
+**实现要点**：
+- 使用 DataStore 同步读取 Token（`runBlocking` + `first()`）
+- 通过 `remember` 缓存 `startDestination` 避免重组时重复检查
+- 已登录状态直接以 HOME 为起始页，`HomeViewModel.init` 自动加载最新数据
+
+## 8. 数据库
 
 ### 7.1 初始化
 
