@@ -1,5 +1,11 @@
 import { Router } from 'express';
-import { register, login, getProfile, sendSmsCode, phoneLogin } from '../controllers/authController';
+import {
+  register,
+  login,
+  getProfile,
+  sendSmsCode,
+  phoneLogin,
+} from '../controllers/authController';
 import { authenticate } from '../middleware/auth';
 
 const router = Router();

@@ -63,7 +63,7 @@ VerificationCode.init(
         fields: ['phone', 'created_at'],
       },
     ],
-  }
+  },
 );
 
 export default VerificationCode;

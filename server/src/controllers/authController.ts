@@ -42,7 +42,7 @@ export const register = async (req: Request, res: Response): Promise<void> => {
     const user = await User.create({
       username,
       email,
-      password_hash: password,  // 传入明密码，hook 会加密
+      password_hash: password, // 传入明密码，hook 会加密
     });
 
     const token = generateToken(user.id);

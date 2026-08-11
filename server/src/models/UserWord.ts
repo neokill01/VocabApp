@@ -16,9 +16,16 @@ interface UserWordAttributes {
   last_reviewed_at: Date | null;
 }
 
-interface UserWordCreationAttributes extends Optional<UserWordAttributes, 'id' | 'status' | 'ease_factor' | 'interval_days' | 'review_count' | 'correct_count'> {}
+interface UserWordCreationAttributes
+  extends Optional<
+    UserWordAttributes,
+    'id' | 'status' | 'ease_factor' | 'interval_days' | 'review_count' | 'correct_count'
+  > {}
 
-class UserWord extends Model<UserWordAttributes, UserWordCreationAttributes> implements UserWordAttributes {
+class UserWord
+  extends Model<UserWordAttributes, UserWordCreationAttributes>
+  implements UserWordAttributes
+{
   public id!: number;
   public user_id!: number;
   public word_id!: number;
@@ -87,7 +94,7 @@ UserWord.init(
         fields: ['user_id', 'word_id'],
       },
     ],
-  }
+  },
 );
 
 // 关联关系

@@ -79,7 +79,7 @@ User.init(
         user.password_hash = await bcrypt.hash(user.password_hash, 10);
       },
     },
-  }
+  },
 );
 
 export default User;

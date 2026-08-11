@@ -11,7 +11,7 @@ function calculateNextReview(
   quality: number, // 0-5 用户评价
   easeFactor: number,
   interval: number,
-  reviewCount: number
+  reviewCount: number,
 ): { newEaseFactor: number; newInterval: number; newStatus: string } {
   let newEaseFactor = easeFactor;
   let newInterval = interval;
@@ -34,10 +34,7 @@ function calculateNextReview(
     }
 
     // 更新难度因子
-    newEaseFactor = Math.max(
-      1.3,
-      easeFactor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)
-    );
+    newEaseFactor = Math.max(1.3, easeFactor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02));
 
     // 判断是否已掌握
     if (newInterval >= 30) {
@@ -80,7 +77,7 @@ export const submitReview = async (req: Request, res: Response): Promise<void> =
           review_count: 0,
           correct_count: 0,
         },
-        { transaction: t }
+        { transaction: t },
       );
     }
 
@@ -89,7 +86,7 @@ export const submitReview = async (req: Request, res: Response): Promise<void> =
       quality,
       userWord.ease_factor,
       userWord.interval_days,
-      userWord.review_count
+      userWord.review_count,
     );
 
     const nextReviewAt = new Date();
@@ -106,7 +103,7 @@ export const submitReview = async (req: Request, res: Response): Promise<void> =
         correct_count: quality >= 3 ? userWord.correct_count + 1 : userWord.correct_count,
         last_reviewed_at: new Date(),
       },
-      { transaction: t }
+      { transaction: t },
     );
 
     // 更新今日学习记录
@@ -126,9 +123,7 @@ export const submitReview = async (req: Request, res: Response): Promise<void> =
     const isCorrect = quality >= 3;
     const prevRate = studyRecord.getDataValue('correct_rate');
     const prevReviewed = studyRecord.getDataValue('reviewed_words') ?? 0;
-    const prevCorrectCount = prevRate != null
-      ? Math.round(prevRate * prevReviewed)
-      : 0;
+    const prevCorrectCount = prevRate != null ? Math.round(prevRate * prevReviewed) : 0;
     const newCorrectCount = prevCorrectCount + (isCorrect ? 1 : 0);
     const newReviewedWords = prevReviewed + 1;
     await studyRecord.update(
@@ -136,7 +131,7 @@ export const submitReview = async (req: Request, res: Response): Promise<void> =
         reviewed_words: newReviewedWords,
         correct_rate: newCorrectCount / newReviewedWords,
       },
-      { transaction: t }
+      { transaction: t },
     );
 
     await t.commit();
@@ -167,10 +162,7 @@ export const getStatus = async (req: Request, res: Response): Promise<void> => {
 
     const statusCounts = await UserWord.findAll({
       where: { user_id: user.id },
-      attributes: [
-        'status',
-        [sequelize.fn('COUNT', sequelize.col('id')), 'count'],
-      ],
+      attributes: ['status', [sequelize.fn('COUNT', sequelize.col('id')), 'count']],
       group: ['status'],
       raw: true,
     });

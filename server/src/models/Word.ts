@@ -69,7 +69,7 @@ Word.init(
     sequelize,
     tableName: 'words',
     timestamps: false,
-  }
+  },
 );
 
 export default Word;

@@ -76,15 +76,18 @@ export const getDailyWords = async (req: Request, res: Response): Promise<void> 
         limit: Number(limit),
         order: [['next_review_at', 'ASC']],
       });
-      words = [...words, ...reviewWords.map((uw: any) => ({
-        ...uw.Word.toJSON(),
-        user_word: {
-          status: uw.status,
-          ease_factor: uw.ease_factor,
-          interval_days: uw.interval_days,
-          review_count: uw.review_count,
-        },
-      }))];
+      words = [
+        ...words,
+        ...reviewWords.map((uw: any) => ({
+          ...uw.Word.toJSON(),
+          user_word: {
+            status: uw.status,
+            ease_factor: uw.ease_factor,
+            interval_days: uw.interval_days,
+            review_count: uw.review_count,
+          },
+        })),
+      ];
     }
 
     // 获取新单词（用户还没学过的）
@@ -98,13 +101,19 @@ export const getDailyWords = async (req: Request, res: Response): Promise<void> 
       const newWords = await Word.findAll({
         where: ids.length > 0 ? { id: { [Op.notIn]: ids } } : {},
         limit: Number(limit) - words.length,
-        order: [['difficulty', 'ASC'], ['id', 'ASC']],
+        order: [
+          ['difficulty', 'ASC'],
+          ['id', 'ASC'],
+        ],
       });
 
-      words = [...words, ...newWords.map((w: any) => ({
-        ...w.toJSON(),
-        user_word: { status: 'new' },
-      }))];
+      words = [
+        ...words,
+        ...newWords.map((w: any) => ({
+          ...w.toJSON(),
+          user_word: { status: 'new' },
+        })),
+      ];
     }
 
     res.json({ words, total: words.length });

@@ -14,7 +14,10 @@ interface StudyRecordAttributes {
 
 interface StudyRecordCreationAttributes extends Optional<StudyRecordAttributes, 'id'> {}
 
-class StudyRecord extends Model<StudyRecordAttributes, StudyRecordCreationAttributes> implements StudyRecordAttributes {
+class StudyRecord
+  extends Model<StudyRecordAttributes, StudyRecordCreationAttributes>
+  implements StudyRecordAttributes
+{
   public id!: number;
   public user_id!: number;
   public study_date!: string;
@@ -67,7 +70,7 @@ StudyRecord.init(
         fields: ['user_id', 'study_date'],
       },
     ],
-  }
+  },
 );
 
 StudyRecord.belongsTo(User, { foreignKey: 'user_id' });

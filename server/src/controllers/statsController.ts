@@ -17,21 +17,24 @@ export const getSummary = async (req: Request, res: Response): Promise<void> => 
       where: { user_id: user.id, status: 'mastered' },
     });
 
-    const totalReviews = await UserWord.sum('review_count', {
-      where: { user_id: user.id },
-    }) || 0;
+    const totalReviews =
+      (await UserWord.sum('review_count', {
+        where: { user_id: user.id },
+      })) || 0;
 
-    const totalCorrect = await UserWord.sum('correct_count', {
-      where: { user_id: user.id },
-    }) || 0;
+    const totalCorrect =
+      (await UserWord.sum('correct_count', {
+        where: { user_id: user.id },
+      })) || 0;
 
     const totalStudyDays = await StudyRecord.count({
       where: { user_id: user.id },
     });
 
-    const totalStudySeconds = await StudyRecord.sum('study_seconds', {
-      where: { user_id: user.id },
-    }) || 0;
+    const totalStudySeconds =
+      (await StudyRecord.sum('study_seconds', {
+        where: { user_id: user.id },
+      })) || 0;
 
     res.json({
       total_words: totalWords,
@@ -40,7 +43,7 @@ export const getSummary = async (req: Request, res: Response): Promise<void> => 
       total_reviews: totalReviews,
       accuracy: totalReviews > 0 ? Math.round((totalCorrect / totalReviews) * 100) : 0,
       study_days: totalStudyDays,
-      study_hours: Math.round(totalStudySeconds / 3600 * 10) / 10,
+      study_hours: Math.round((totalStudySeconds / 3600) * 10) / 10,
     });
   } catch (error) {
     console.error('获取统计失败:', error);
@@ -109,7 +112,7 @@ export const getStreak = async (req: Request, res: Response): Promise<void> => {
     let streak = 0;
     let maxStreak = 0;
     let currentStreak = 0;
-    let expectedDate = new Date();
+    const expectedDate = new Date();
 
     // 检查今天是否已学习
     const today = expectedDate.toISOString().split('T')[0];
