@@ -1,11 +1,16 @@
 package com.vocabapp.ui.theme
 
+import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 // ══════════════════════════════════════════════════════════════════
 // VocabApp - 词汇星球主题 (Vocabulary Planet Theme)
@@ -98,6 +103,22 @@ fun VocabAppTheme(
             darkTheme -> DarkColorScheme
             else -> LightColorScheme
         }
+
+    // 沉浸式：设置状态栏和导航栏颜色
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as Activity).window
+            // 状态栏透明
+            window.statusBarColor = Color.Transparent.toArgb()
+            // 导航栏透明
+            window.navigationBarColor = Color.Transparent.toArgb()
+
+            // 设置状态栏文字颜色（浅色背景用深色文字，深色背景用浅色文字）
+            WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
+            WindowCompat.getInsetsController(window, view).isAppearanceLightNavigationBars = !darkTheme
+        }
+    }
 
     MaterialTheme(
         colorScheme = colorScheme,
