@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import User from '../models/User';
 import { generateToken } from '../utils/jwt';
 import { sendCode, verifyCode } from '../services/smsService';
+import { AuthRequest } from '../middleware/auth';
 
 // 注册
 export const register = async (req: Request, res: Response): Promise<void> => {
@@ -98,9 +99,9 @@ export const login = async (req: Request, res: Response): Promise<void> => {
 };
 
 // 获取当前用户信息
-export const getProfile = async (req: Request, res: Response): Promise<void> => {
+export const getProfile = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const user = (req as any).user;
+    const user = req.user!;
     res.json({ user: user.toJSON() });
   } catch (error) {
     res.status(500).json({ error: '服务器内部错误' });
@@ -123,8 +124,8 @@ export const sendSmsCode = async (req: Request, res: Response): Promise<void> =>
       message: '验证码已发送',
       expiresIn: result.expiresIn,
     });
-  } catch (error: any) {
-    if (error.message === '请等待60秒后再重新发送') {
+  } catch (error: unknown) {
+    if (error instanceof Error && error.message === '请等待60秒后再重新发送') {
       res.status(429).json({ error: error.message });
       return;
     }

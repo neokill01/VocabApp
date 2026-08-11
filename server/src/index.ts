@@ -31,7 +31,7 @@ app.get('/api/health', (req, res) => {
 });
 
 // 错误处理
-app.use((err: Error, req: express.Request, res: express.Response, next: express.NextFunction) => {
+app.use((err: Error, req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error('未捕获的错误:', err);
   res.status(500).json({ error: '服务器内部错误' });
 });

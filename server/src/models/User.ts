@@ -28,7 +28,7 @@ class User extends Model<UserAttributes, UserCreationAttributes> implements User
 
   // 转为 JSON 时隐藏密码
   public toJSON(): object {
-    const values = Object.assign({}, this.get()) as any;
+    const values = Object.assign({}, this.get()) as Record<string, unknown>;
     delete values.password_hash;
     return values;
   }

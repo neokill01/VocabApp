@@ -1,8 +1,25 @@
 import { Request, Response } from 'express';
-import { Op } from 'sequelize';
+import { Op, WhereOptions } from 'sequelize';
 import Word from '../models/Word';
 import UserWord from '../models/UserWord';
-import User from '../models/User';
+import { AuthRequest } from '../middleware/auth';
+
+interface WordAttributes {
+  id?: number;
+  word?: string;
+  category?: string;
+  difficulty?: number;
+}
+
+interface DailyWordItem {
+  user_word: {
+    status: string;
+    ease_factor?: number;
+    interval_days?: number;
+    review_count?: number;
+  };
+  [key: string]: unknown;
+}
 
 // 获取单词列表（分页、筛选）
 export const getWords = async (req: Request, res: Response): Promise<void> => {
@@ -10,9 +27,9 @@ export const getWords = async (req: Request, res: Response): Promise<void> => {
     const { page = 1, limit = 20, category, difficulty, search } = req.query;
     const offset = (Number(page) - 1) * Number(limit);
 
-    const where: any = {};
+    const where: WhereOptions<WordAttributes> = {};
 
-    if (category) where.category = category;
+    if (category) where.category = category as string;
     if (difficulty) where.difficulty = Number(difficulty);
     if (search) where.word = { [Op.like]: `%${search}%` };
 
@@ -56,13 +73,13 @@ export const getWordById = async (req: Request, res: Response): Promise<void> =>
 };
 
 // 获取今日待学/待复习单词
-export const getDailyWords = async (req: Request, res: Response): Promise<void> => {
+export const getDailyWords = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const user = (req as any).user as User;
+    const user = req.user!;
     const { limit = 20, type = 'all' } = req.query;
     const now = new Date();
 
-    let words: any[] = [];
+    let words: DailyWordItem[] = [];
 
     // 获取待复习单词（到期的）
     if (type === 'review' || type === 'all') {
@@ -78,8 +95,8 @@ export const getDailyWords = async (req: Request, res: Response): Promise<void> 
       });
       words = [
         ...words,
-        ...reviewWords.map((uw: any) => ({
-          ...uw.Word.toJSON(),
+        ...reviewWords.map((uw) => ({
+          ...(uw as unknown as { Word: Word }).toJSON(),
           user_word: {
             status: uw.status,
             ease_factor: uw.ease_factor,
@@ -96,7 +113,7 @@ export const getDailyWords = async (req: Request, res: Response): Promise<void> 
         where: { user_id: user.id },
         attributes: ['word_id'],
       });
-      const ids = learnedWordIds.map((uw: any) => uw.word_id);
+      const ids = learnedWordIds.map((uw) => uw.word_id);
 
       const newWords = await Word.findAll({
         where: ids.length > 0 ? { id: { [Op.notIn]: ids } } : {},
@@ -109,7 +126,7 @@ export const getDailyWords = async (req: Request, res: Response): Promise<void> 
 
       words = [
         ...words,
-        ...newWords.map((w: any) => ({
+        ...newWords.map((w) => ({
           ...w.toJSON(),
           user_word: { status: 'new' },
         })),

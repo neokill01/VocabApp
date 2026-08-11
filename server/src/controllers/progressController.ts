@@ -1,10 +1,10 @@
-import { Request, Response } from 'express';
+import { Response } from 'express';
 import { Op } from 'sequelize';
 import UserWord from '../models/UserWord';
 import Word from '../models/Word';
 import StudyRecord from '../models/StudyRecord';
-import User from '../models/User';
 import sequelize from '../config/database';
+import { AuthRequest } from '../middleware/auth';
 
 // SM-2 间隔重复算法
 function calculateNextReview(
@@ -48,11 +48,11 @@ function calculateNextReview(
 }
 
 // 提交复习结果
-export const submitReview = async (req: Request, res: Response): Promise<void> => {
+export const submitReview = async (req: AuthRequest, res: Response): Promise<void> => {
   const t = await sequelize.transaction();
 
   try {
-    const user = (req as any).user as User;
+    const user = req.user!;
     const { word_id, quality } = req.body; // quality: 0-5
 
     if (quality === undefined || quality < 0 || quality > 5) {
@@ -154,9 +154,9 @@ export const submitReview = async (req: Request, res: Response): Promise<void> =
 };
 
 // 获取用户整体进度
-export const getStatus = async (req: Request, res: Response): Promise<void> => {
+export const getStatus = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const user = (req as any).user as User;
+    const user = req.user!;
 
     const totalWords = await Word.count();
 
@@ -174,7 +174,7 @@ export const getStatus = async (req: Request, res: Response): Promise<void> => {
       mastered: 0,
     };
 
-    (statusCounts as any[]).forEach((item: any) => {
+    (statusCounts as { status: string; count: string }[]).forEach((item) => {
       statusMap[item.status] = parseInt(item.count);
     });
 
@@ -196,9 +196,9 @@ export const getStatus = async (req: Request, res: Response): Promise<void> => {
 };
 
 // 获取今日学习情况
-export const getTodayProgress = async (req: Request, res: Response): Promise<void> => {
+export const getTodayProgress = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const user = (req as any).user as User;
+    const user = req.user!;
     const today = new Date().toISOString().split('T')[0];
 
     const record = await StudyRecord.findOne({
