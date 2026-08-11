@@ -20,12 +20,26 @@ data class ReviewRequest(
     val quality: Int  // 0-5
 )
 
+data class SendCodeRequest(
+    val phone: String
+)
+
+data class PhoneLoginRequest(
+    val phone: String,
+    val code: String
+)
+
 // ===== 响应模型 =====
 
 data class AuthResponse(
     val message: String,
     val user: User,
     val token: String
+)
+
+data class SendCodeResponse(
+    val message: String,
+    val expiresIn: Int
 )
 
 data class UserResponse(

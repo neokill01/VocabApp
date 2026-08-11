@@ -5,7 +5,8 @@ import bcrypt from 'bcrypt';
 interface UserAttributes {
   id: number;
   username: string;
-  email: string;
+  email: string | null;
+  phone: string | null;
   password_hash: string;
   created_at?: Date;
 }
@@ -15,7 +16,8 @@ interface UserCreationAttributes extends Optional<UserAttributes, 'id' | 'create
 class User extends Model<UserAttributes, UserCreationAttributes> implements UserAttributes {
   public id!: number;
   public username!: string;
-  public email!: string;
+  public email!: string | null;
+  public phone!: string | null;
   public password_hash!: string;
   public readonly created_at!: Date;
 
@@ -49,11 +51,16 @@ User.init(
     },
     email: {
       type: DataTypes.STRING(100),
-      allowNull: false,
+      allowNull: true,
       unique: true,
       validate: {
         isEmail: true,
       },
+    },
+    phone: {
+      type: DataTypes.STRING(20),
+      allowNull: true,
+      unique: true,
     },
     password_hash: {
       type: DataTypes.STRING(255),

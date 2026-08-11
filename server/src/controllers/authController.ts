@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import User from '../models/User';
 import { generateToken } from '../utils/jwt';
+import { sendCode, verifyCode } from '../services/smsService';
 
 // 注册
 export const register = async (req: Request, res: Response): Promise<void> => {
@@ -102,6 +103,88 @@ export const getProfile = async (req: Request, res: Response): Promise<void> => 
     const user = (req as any).user;
     res.json({ user: user.toJSON() });
   } catch (error) {
+    res.status(500).json({ error: '服务器内部错误' });
+  }
+};
+
+// 发送短信验证码
+export const sendSmsCode = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { phone } = req.body;
+
+    if (!phone || !/^1[3-9]\d{9}$/.test(phone)) {
+      res.status(400).json({ error: '请输入有效的手机号' });
+      return;
+    }
+
+    const result = await sendCode(phone);
+
+    res.json({
+      message: '验证码已发送',
+      expiresIn: result.expiresIn,
+    });
+  } catch (error: any) {
+    if (error.message === '请等待60秒后再重新发送') {
+      res.status(429).json({ error: error.message });
+      return;
+    }
+    console.error('发送验证码失败:', error);
+    res.status(500).json({ error: '服务器内部错误' });
+  }
+};
+
+// 手机号 + 验证码登录/注册
+export const phoneLogin = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { phone, code } = req.body;
+
+    if (!phone || !/^1[3-9]\d{9}$/.test(phone)) {
+      res.status(400).json({ error: '请输入有效的手机号' });
+      return;
+    }
+
+    if (!code || code.length !== 6) {
+      res.status(400).json({ error: '请输入6位验证码' });
+      return;
+    }
+
+    // 校验验证码
+    const isValid = await verifyCode(phone, code);
+    if (!isValid) {
+      res.status(401).json({ error: '验证码无效或已过期' });
+      return;
+    }
+
+    // 查找或创建用户
+    let user = await User.findOne({ where: { phone } });
+
+    if (!user) {
+      // 自动注册：生成唯一用户名
+      const baseUsername = `user_${phone.slice(-4)}`;
+      let username = baseUsername;
+      let suffix = 1;
+      while (await User.findOne({ where: { username } })) {
+        username = `${baseUsername}_${suffix}`;
+        suffix++;
+      }
+
+      user = await User.create({
+        username,
+        phone,
+        email: null,
+        password_hash: '', // 手机号用户无密码，设为空（bcrypt会处理）
+      });
+    }
+
+    const token = generateToken(user.id);
+
+    res.json({
+      message: '登录成功',
+      user: user.toJSON(),
+      token,
+    });
+  } catch (error) {
+    console.error('手机号登录失败:', error);
     res.status(500).json({ error: '服务器内部错误' });
   }
 };

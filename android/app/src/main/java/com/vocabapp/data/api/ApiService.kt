@@ -14,6 +14,12 @@ interface ApiService {
     @POST("api/auth/login")
     suspend fun login(@Body request: LoginRequest): Response<AuthResponse>
 
+    @POST("api/auth/send-code")
+    suspend fun sendCode(@Body request: SendCodeRequest): Response<SendCodeResponse>
+
+    @POST("api/auth/phone-login")
+    suspend fun phoneLogin(@Body request: PhoneLoginRequest): Response<AuthResponse>
+
     @GET("api/auth/profile")
     suspend fun getProfile(): Response<UserResponse>
 
