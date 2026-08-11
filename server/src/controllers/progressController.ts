@@ -124,14 +124,17 @@ export const submitReview = async (req: Request, res: Response): Promise<void> =
     });
 
     const isCorrect = quality >= 3;
+    const prevRate = studyRecord.getDataValue('correct_rate');
+    const prevReviewed = studyRecord.getDataValue('reviewed_words') ?? 0;
+    const prevCorrectCount = prevRate != null
+      ? Math.round(prevRate * prevReviewed)
+      : 0;
+    const newCorrectCount = prevCorrectCount + (isCorrect ? 1 : 0);
+    const newReviewedWords = prevReviewed + 1;
     await studyRecord.update(
       {
-        reviewed_words: studyRecord.reviewed_words + 1,
-        correct_rate:
-          (studyRecord.correct_rate !== null
-            ? studyRecord.correct_rate * studyRecord.reviewed_words
-            : 0 + (isCorrect ? 1 : 0)) /
-          (studyRecord.reviewed_words + 1),
+        reviewed_words: newReviewedWords,
+        correct_rate: newCorrectCount / newReviewedWords,
       },
       { transaction: t }
     );
@@ -192,7 +195,7 @@ export const getStatus = async (req: Request, res: Response): Promise<void> => {
       learning: statusMap.learning,
       review: statusMap.review,
       new: totalWords - learned,
-      progress: totalWords > 0 ? Math.round((mastered / totalWords) * 100) : 0,
+      progress: totalWords > 0 ? Math.round((statusMap.mastered / totalWords) * 100) : 0,
     });
   } catch (error) {
     console.error('获取进度失败:', error);

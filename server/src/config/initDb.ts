@@ -99,12 +99,21 @@ const initDb = async () => {
   try {
     console.log('正在初始化数据库...');
 
-    // 同步表结构
-    await sequelize.sync({ force: true });
-    console.log('✓ 表结构创建成功');
+    // 同步表结构（使用 alter 避免外键冲突）
+    await sequelize.query('SET FOREIGN_KEY_CHECKS = 0');
+    await sequelize.sync({ alter: true });
+    await sequelize.query('SET FOREIGN_KEY_CHECKS = 1');
+    console.log('✓ 表结构同步成功');
 
-    // 插入示例单词
-    await Word.bulkCreate(sampleWords);
+    // 检查是否已有单词数据
+    const existingCount = await Word.count();
+    if (existingCount === 0) {
+      // 插入示例单词
+      await Word.bulkCreate(sampleWords);
+      console.log(`✓ 成功插入 ${sampleWords.length} 个示例单词`);
+    } else {
+      console.log(`✓ 数据库已有 ${existingCount} 个单词，跳过插入`);
+    }
     console.log(`✓ 成功插入 ${sampleWords.length} 个示例单词`);
 
     console.log('数据库初始化完成！');
