@@ -46,6 +46,9 @@ VocabApp/
 │       ├── ui/              # Compose 页面（登录 / 首页 / 学习 / 练习 / 统计）
 │       └── viewmodel/       # ViewModel 层
 └── docs/
+    ├── project-overview.md  # 项目总览
+    ├── user-guide.md        # 用户使用指南
+    ├── dev-guide.md         # 开发指南
     ├── api.md               # API 接口文档
     └── server-deployment.md # 服务端部署文档
 ```
@@ -132,10 +135,12 @@ cd android
 
 配置文件：`android/.editorconfig`
 
-## API 文档
+## 文档
 
-详见 [docs/api.md](docs/api.md)，涵盖认证、单词、学习进度、统计四大模块接口。
-
-## 部署
-
-详见 [docs/server-deployment.md](docs/server-deployment.md)。
+| 文档 | 说明 |
+|------|------|
+| [项目总览](docs/project-overview.md) | 功能范围、技术架构、安全设计 |
+| [用户使用指南](docs/user-guide.md) | 注册登录、闪卡学习、练习模式、学习统计 |
+| [开发指南](docs/dev-guide.md) | 环境搭建、项目结构、代码规范、架构约定 |
+| [API 接口文档](docs/api.md) | 认证、单词、学习进度、统计四大模块接口 |
+| [服务端部署](docs/server-deployment.md) | 环境配置、数据库设计、PM2/Nginx/Docker 部署 |

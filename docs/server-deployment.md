@@ -816,18 +816,6 @@ mysql -u root -p vocabapp < schema.sql
 
 ---
 
-## 12. 已知问题
-
-### 12.1 progressController.ts 中的 bug
-
-**文件**: `src/controllers/progressController.ts`
-
-**问题 1**: 第 196 行 `getStatus` 函数中，引用了未定义的变量 `mastered`，应为 `statusMap.mastered`。
-
-**问题 2**: 第 127-137 行 `correct_rate` 计算逻辑存在运算符优先级问题。
-
-**临时解决方案**: 这些 bug 不影响核心学习功能，但会导致统计接口返回错误数据。
-
 ---
 
 ## 附录
