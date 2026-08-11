@@ -109,6 +109,29 @@ yarn dev
 | `JWT_SECRET` | JWT 签名密钥 | — |
 | `JWT_EXPIRES_IN` | Token 有效期 | `7d` |
 
+## 代码质量
+
+### 服务端 — ESLint + Prettier
+
+```bash
+cd server
+yarn lint          # 检查代码规范
+yarn lint:fix      # 自动修复
+yarn format        # Prettier 格式化
+```
+
+配置文件：`server/.eslintrc.json`、`server/.prettierrc`
+
+### Android — ktlint
+
+```bash
+cd android
+./gradlew ktlintCheck      # 检查代码规范
+./gradlew ktlintFormat     # 自动修复
+```
+
+配置文件：`android/.editorconfig`
+
 ## API 文档
 
 详见 [docs/api.md](docs/api.md)，涵盖认证、单词、学习进度、统计四大模块接口。

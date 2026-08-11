@@ -18,9 +18,10 @@ yarn db:init                 # sync schema + seed sample words
 yarn dev                     # ts-node-dev hot-reload dev server (port 3000)
 yarn build                   # tsc → dist/
 yarn start                   # node dist/index.js (production)
+yarn lint                    # ESLint check
+yarn lint:fix                # ESLint auto-fix
+yarn format                  # Prettier format all src/**/*.ts
 ```
-
-No test or lint scripts are configured.
 
 ### Android (Kotlin + Jetpack Compose)
 
@@ -31,9 +32,11 @@ cd android
 ./gradlew test                    # unit tests
 ./gradlew connectedAndroidTest    # instrumented tests
 ./gradlew lint                    # Android lint
+./gradlew ktlintCheck             # ktlint style check
+./gradlew ktlintFormat            # ktlint auto-fix
 ```
 
-Run from Android Studio or command line. No custom Gradle tasks, no Ktlint/Detekt.
+Run from Android Studio or command line.
 
 ## Architecture
 
@@ -95,9 +98,14 @@ Server env vars (see `server/.env.example`): `PORT`, `DB_HOST`, `DB_PORT`, `DB_N
 
 Android: `compileSdk=34`, `minSdk=24`, Java 1.8, Compose compiler 1.5.8, Kotlin 1.9.22. Key deps: Hilt 2.50, Retrofit 2.9.0, Room 2.6.1, Navigation Compose 2.7.6.
 
+## Code Quality
+
+- **Server**: ESLint + Prettier. Config: `server/.eslintrc.json`, `server/.prettierrc`. Run `yarn lint` / `yarn format`.
+- **Android**: ktlint via `org.jlleitschuh.gradle.ktlint` plugin. Config: `android/.editorconfig`. Run `./gradlew ktlintCheck` / `./gradlew ktlintFormat`.
+
 ## Notes
 
 - Code comments are in Chinese throughout.
-- No CI/CD, no linter, no formatter configured.
+- No CI/CD configured.
 - `server/.env` and `server/node_modules/` are gitignored; `server/yarn.lock` is tracked.
 - `android/.idea/` and `android/local.properties/` are gitignored.
