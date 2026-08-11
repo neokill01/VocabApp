@@ -8,7 +8,6 @@ import java.security.MessageDigest
  * 服务端收到哈希值后会再用 bcrypt 存储，实现双重保护。
  */
 object PasswordHasher {
-
     /**
      * 对密码进行 SHA-256 哈希
      * @param password 原始密码

@@ -12,7 +12,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -26,7 +25,7 @@ import com.vocabapp.viewmodel.StatsViewModel
 @Composable
 fun StatsScreen(
     onBack: () -> Unit,
-    viewModel: StatsViewModel = hiltViewModel()
+    viewModel: StatsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -43,25 +42,26 @@ fun StatsScreen(
                     IconButton(onClick = { viewModel.refresh() }) {
                         Icon(Icons.Default.Refresh, contentDescription = "刷新")
                     }
-                }
+                },
             )
-        }
+        },
     ) { paddingValues ->
         if (uiState.isLoading) {
             Box(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
             }
         } else {
             Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(16.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .padding(16.dp)
+                        .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 // 连续学习天数
                 uiState.streak?.let { streak ->
@@ -77,7 +77,7 @@ fun StatsScreen(
                 uiState.summary?.let { summary ->
                     MasteryPieChart(
                         mastered = summary.mastered,
-                        total = summary.totalWords
+                        total = summary.totalWords,
                     )
                 }
 
@@ -91,37 +91,42 @@ fun StatsScreen(
 }
 
 @Composable
-fun StreakCard(currentStreak: Int, maxStreak: Int) {
+fun StreakCard(
+    currentStreak: Int,
+    maxStreak: Int,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            ),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(
                     Icons.Default.LocalFireDepartment,
                     contentDescription = null,
                     modifier = Modifier.size(40.dp),
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "$currentStreak",
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     text = "连续学习天数",
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
 
@@ -130,18 +135,18 @@ fun StreakCard(currentStreak: Int, maxStreak: Int) {
                     Icons.Default.EmojiEvents,
                     contentDescription = null,
                     modifier = Modifier.size(40.dp),
-                    tint = MaterialTheme.colorScheme.tertiary
+                    tint = MaterialTheme.colorScheme.tertiary,
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "$maxStreak",
                     style = MaterialTheme.typography.headlineLarge,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.tertiary
+                    color = MaterialTheme.colorScheme.tertiary,
                 )
                 Text(
                     text = "最长连续天数",
-                    style = MaterialTheme.typography.bodySmall
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
@@ -155,29 +160,29 @@ fun SummaryCard(summary: com.vocabapp.data.model.StatsSummaryResponse) {
             Text(
                 text = "学习汇总",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 SummaryItem(
                     icon = Icons.Default.MenuBook,
                     value = "${summary.totalWords}",
-                    label = "总词数"
+                    label = "总词数",
                 )
                 SummaryItem(
                     icon = Icons.Default.CheckCircle,
                     value = "${summary.mastered}",
-                    label = "已掌握"
+                    label = "已掌握",
                 )
                 SummaryItem(
                     icon = Icons.Default.Repeat,
                     value = "${summary.totalReviews}",
-                    label = "总复习次数"
+                    label = "总复习次数",
                 )
             }
 
@@ -185,22 +190,22 @@ fun SummaryCard(summary: com.vocabapp.data.model.StatsSummaryResponse) {
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 SummaryItem(
                     icon = Icons.Default.Percent,
                     value = "${summary.accuracy}%",
-                    label = "正确率"
+                    label = "正确率",
                 )
                 SummaryItem(
                     icon = Icons.Default.CalendarMonth,
                     value = "${summary.studyDays}",
-                    label = "学习天数"
+                    label = "学习天数",
                 )
                 SummaryItem(
                     icon = Icons.Default.Timer,
                     value = "${summary.studyHours}h",
-                    label = "学习时长"
+                    label = "学习时长",
                 )
             }
         }
@@ -211,53 +216,57 @@ fun SummaryCard(summary: com.vocabapp.data.model.StatsSummaryResponse) {
 fun SummaryItem(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     value: String,
-    label: String
+    label: String,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Icon(
             icon,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(24.dp),
         )
         Spacer(modifier = Modifier.height(4.dp))
         Text(
             text = value,
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
 @Composable
-fun MasteryPieChart(mastered: Int, total: Int) {
+fun MasteryPieChart(
+    mastered: Int,
+    total: Int,
+) {
     val percentage = if (total > 0) mastered.toFloat() / total else 0f
     val masteredColor = MaterialTheme.colorScheme.primary
     val remainingColor = MaterialTheme.colorScheme.surfaceVariant
 
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = "掌握率",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
             Box(
                 modifier = Modifier.size(160.dp),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Canvas(modifier = Modifier.size(160.dp)) {
                     val strokeWidth = 24.dp.toPx()
@@ -272,7 +281,7 @@ fun MasteryPieChart(mastered: Int, total: Int) {
                         useCenter = false,
                         topLeft = topLeft,
                         size = Size(diameter, diameter),
-                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
                     )
 
                     // 进度圆
@@ -283,7 +292,7 @@ fun MasteryPieChart(mastered: Int, total: Int) {
                         useCenter = false,
                         topLeft = topLeft,
                         size = Size(diameter, diameter),
-                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round),
                     )
                 }
 
@@ -291,12 +300,12 @@ fun MasteryPieChart(mastered: Int, total: Int) {
                     Text(
                         text = "${(percentage * 100).toInt()}%",
                         style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
                     )
                     Text(
                         text = "$mastered/$total",
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
@@ -311,7 +320,7 @@ fun WeeklyChart(weekly: List<DailyStats>) {
             Text(
                 text = "本周学习趋势",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -320,57 +329,66 @@ fun WeeklyChart(weekly: List<DailyStats>) {
             val maxWords = weekly.maxOfOrNull { it.newWords + it.reviewedWords } ?: 1
 
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(150.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(150.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.Bottom
+                verticalAlignment = Alignment.Bottom,
             ) {
                 weekly.forEach { day ->
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Bottom,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
                     ) {
                         // 新词柱
-                        val newHeight = if (maxWords > 0) {
-                            day.newWords.toFloat() / maxWords * 120
-                        } else 0f
+                        val newHeight =
+                            if (maxWords > 0) {
+                                day.newWords.toFloat() / maxWords * 120
+                            } else {
+                                0f
+                            }
 
                         // 复习柱
-                        val reviewHeight = if (maxWords > 0) {
-                            day.reviewedWords.toFloat() / maxWords * 120
-                        } else 0f
+                        val reviewHeight =
+                            if (maxWords > 0) {
+                                day.reviewedWords.toFloat() / maxWords * 120
+                            } else {
+                                0f
+                            }
 
                         if (newHeight > 0 || reviewHeight > 0) {
                             Column(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Bottom,
-                                modifier = Modifier.height(120.dp)
+                                modifier = Modifier.height(120.dp),
                             ) {
                                 // 新词
                                 if (newHeight > 0) {
                                     Canvas(
-                                        modifier = Modifier
-                                            .width(16.dp)
-                                            .height(newHeight.dp)
+                                        modifier =
+                                            Modifier
+                                                .width(16.dp)
+                                                .height(newHeight.dp),
                                     ) {
                                         drawRect(
                                             color = MaterialTheme.colorScheme.primary,
-                                            size = size
+                                            size = size,
                                         )
                                     }
                                 }
                                 // 复习
                                 if (reviewHeight > 0) {
                                     Canvas(
-                                        modifier = Modifier
-                                            .width(16.dp)
-                                            .height(reviewHeight.dp)
+                                        modifier =
+                                            Modifier
+                                                .width(16.dp)
+                                                .height(reviewHeight.dp),
                                     ) {
                                         drawRect(
                                             color = MaterialTheme.colorScheme.tertiary,
-                                            size = size
+                                            size = size,
                                         )
                                     }
                                 }
@@ -385,7 +403,7 @@ fun WeeklyChart(weekly: List<DailyStats>) {
                         Text(
                             text = day.date.takeLast(5),
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -396,7 +414,7 @@ fun WeeklyChart(weekly: List<DailyStats>) {
             // 图例
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.Center,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Canvas(modifier = Modifier.size(12.dp)) {

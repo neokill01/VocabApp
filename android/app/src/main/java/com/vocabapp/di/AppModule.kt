@@ -16,10 +16,11 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-
     @Provides
     @Singleton
-    fun provideTokenManager(@ApplicationContext context: Context): TokenManager {
+    fun provideTokenManager(
+        @ApplicationContext context: Context,
+    ): TokenManager {
         return TokenManager(context)
     }
 
@@ -33,7 +34,7 @@ object AppModule {
     @Singleton
     fun provideAuthRepository(
         retrofitClient: RetrofitClient,
-        tokenManager: TokenManager
+        tokenManager: TokenManager,
     ): AuthRepository {
         return AuthRepository(retrofitClient, tokenManager)
     }

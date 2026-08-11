@@ -21,7 +21,7 @@ import com.vocabapp.viewmodel.QuizViewModel
 @Composable
 fun QuizScreen(
     onBack: () -> Unit,
-    viewModel: QuizViewModel = hiltViewModel()
+    viewModel: QuizViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var spellingInput by remember { mutableStateOf("") }
@@ -34,15 +34,15 @@ fun QuizScreen(
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "返回")
                     }
-                }
+                },
             )
-        }
+        },
     ) { paddingValues ->
         when {
             uiState.isLoading -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator()
                 }
@@ -53,14 +53,14 @@ fun QuizScreen(
                     totalQuestions = uiState.questions.size,
                     correctCount = uiState.correctCount,
                     onRestart = { viewModel.resetQuiz() },
-                    onBack = onBack
+                    onBack = onBack,
                 )
             }
 
             uiState.questions.isEmpty() -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text("暂无可练习的单词", style = MaterialTheme.typography.bodyLarge)
                 }
@@ -68,21 +68,22 @@ fun QuizScreen(
 
             else -> {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(16.dp)
-                        .verticalScroll(rememberScrollState())
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                            .padding(16.dp)
+                            .verticalScroll(rememberScrollState()),
                 ) {
                     // 顶部：进度和题型选择
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = "第 ${uiState.currentIndex + 1}/${uiState.questions.size} 题",
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
                         )
 
                         // 题型切换
@@ -90,13 +91,13 @@ fun QuizScreen(
                             FilterChip(
                                 selected = uiState.quizType == QuizType.CHOOSE_MEANING,
                                 onClick = { viewModel.setQuizType(QuizType.CHOOSE_MEANING) },
-                                label = { Text("选词义") }
+                                label = { Text("选词义") },
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             FilterChip(
                                 selected = uiState.quizType == QuizType.SPELLING,
                                 onClick = { viewModel.setQuizType(QuizType.SPELLING) },
-                                label = { Text("拼写") }
+                                label = { Text("拼写") },
                             )
                         }
                     }
@@ -106,9 +107,10 @@ fun QuizScreen(
                     // 进度条
                     LinearProgressIndicator(
                         progress = { viewModel.getProgress() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(6.dp),
                     )
 
                     Spacer(modifier = Modifier.height(32.dp))
@@ -119,28 +121,30 @@ fun QuizScreen(
                     // 显示单词
                     Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer
-                        )
+                        colors =
+                            CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            ),
                     ) {
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(24.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             Text(
                                 text = question.word.word,
                                 style = MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
+                                textAlign = TextAlign.Center,
                             )
                             question.word.phonetic?.let {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = it,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
@@ -157,7 +161,7 @@ fun QuizScreen(
                                 isAnswered = uiState.isAnswered,
                                 isCorrect = uiState.isCorrect,
                                 onSelectOption = { viewModel.selectOption(it) },
-                                onNext = { viewModel.nextQuestion() }
+                                onNext = { viewModel.nextQuestion() },
                             )
                         }
 
@@ -174,7 +178,7 @@ fun QuizScreen(
                                 onNext = {
                                     spellingInput = ""
                                     viewModel.nextQuestion()
-                                }
+                                },
                             )
                         }
                     }
@@ -191,13 +195,13 @@ fun ChooseMeaningContent(
     isAnswered: Boolean,
     isCorrect: Boolean,
     onSelectOption: (Int) -> Unit,
-    onNext: () -> Unit
+    onNext: () -> Unit,
 ) {
     Column {
         Text(
             text = "选择正确的词义：",
             style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -206,36 +210,39 @@ fun ChooseMeaningContent(
             val isSelected = selectedOption == index
             val isCorrectOption = index == question.correctIndex
 
-            val containerColor = when {
-                !isAnswered -> MaterialTheme.colorScheme.surfaceVariant
-                isCorrectOption -> MaterialTheme.colorScheme.primaryContainer
-                isSelected && !isCorrect -> MaterialTheme.colorScheme.errorContainer
-                else -> MaterialTheme.colorScheme.surfaceVariant
-            }
+            val containerColor =
+                when {
+                    !isAnswered -> MaterialTheme.colorScheme.surfaceVariant
+                    isCorrectOption -> MaterialTheme.colorScheme.primaryContainer
+                    isSelected && !isCorrect -> MaterialTheme.colorScheme.errorContainer
+                    else -> MaterialTheme.colorScheme.surfaceVariant
+                }
 
             OutlinedCard(
                 onClick = { if (!isAnswered) onSelectOption(index) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
                 colors = CardDefaults.outlinedCardColors(containerColor = containerColor),
-                enabled = !isAnswered
+                enabled = !isAnswered,
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         text = "${'A' + index}.",
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(32.dp)
+                        modifier = Modifier.width(32.dp),
                     )
                     Text(
                         text = option,
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
             }
@@ -247,32 +254,38 @@ fun ChooseMeaningContent(
 
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isCorrect)
-                        MaterialTheme.colorScheme.primaryContainer
-                    else
-                        MaterialTheme.colorScheme.errorContainer
-                )
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor =
+                            if (isCorrect) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.errorContainer
+                            },
+                    ),
             ) {
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
                         if (isCorrect) Icons.Default.CheckCircle else Icons.Default.Cancel,
                         contentDescription = null,
-                        tint = if (isCorrect)
-                            MaterialTheme.colorScheme.primary
-                        else
-                            MaterialTheme.colorScheme.error
+                        tint =
+                            if (isCorrect) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.error
+                            },
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = if (isCorrect) "回答正确！" else "回答错误",
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Medium,
                     )
                 }
             }
@@ -281,9 +294,10 @@ fun ChooseMeaningContent(
 
             Button(
                 onClick = onNext,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
             ) {
                 Text("下一题")
             }
@@ -299,13 +313,13 @@ fun SpellingContent(
     isAnswered: Boolean,
     isCorrect: Boolean,
     onCheck: () -> Unit,
-    onNext: () -> Unit
+    onNext: () -> Unit,
 ) {
     Column {
         Text(
             text = "根据词义拼写单词：",
             style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium
+            fontWeight = FontWeight.Medium,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -314,7 +328,7 @@ fun SpellingContent(
             text = question.word.meaningCn,
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -326,7 +340,7 @@ fun SpellingContent(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             enabled = !isAnswered,
-            isError = isAnswered && !isCorrect
+            isError = isAnswered && !isCorrect,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -334,10 +348,11 @@ fun SpellingContent(
         if (!isAnswered) {
             Button(
                 onClick = onCheck,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp),
-                enabled = userInput.isNotBlank()
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                enabled = userInput.isNotBlank(),
             ) {
                 Text("确认")
             }
@@ -345,32 +360,38 @@ fun SpellingContent(
             // 答案反馈
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = if (isCorrect)
-                        MaterialTheme.colorScheme.primaryContainer
-                    else
-                        MaterialTheme.colorScheme.errorContainer
-                )
+                colors =
+                    CardDefaults.cardColors(
+                        containerColor =
+                            if (isCorrect) {
+                                MaterialTheme.colorScheme.primaryContainer
+                            } else {
+                                MaterialTheme.colorScheme.errorContainer
+                            },
+                    ),
             ) {
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             if (isCorrect) Icons.Default.CheckCircle else Icons.Default.Cancel,
                             contentDescription = null,
-                            tint = if (isCorrect)
-                                MaterialTheme.colorScheme.primary
-                            else
-                                MaterialTheme.colorScheme.error
+                            tint =
+                                if (isCorrect) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.error
+                                },
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = if (isCorrect) "拼写正确！" else "拼写错误",
                             style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.Medium,
                         )
                     }
 
@@ -378,7 +399,7 @@ fun SpellingContent(
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = "正确答案：${question.word.word}",
-                            style = MaterialTheme.typography.bodyMedium
+                            style = MaterialTheme.typography.bodyMedium,
                         )
                     }
                 }
@@ -388,9 +409,10 @@ fun SpellingContent(
 
             Button(
                 onClick = onNext,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(50.dp)
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
             ) {
                 Text("下一题")
             }
@@ -403,22 +425,23 @@ fun QuizCompleteScreen(
     totalQuestions: Int,
     correctCount: Int,
     onRestart: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
     val accuracy = if (totalQuestions > 0) (correctCount * 100 / totalQuestions) else 0
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             Icons.Default.EmojiEvents,
             contentDescription = null,
             modifier = Modifier.size(80.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.primary,
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -426,7 +449,7 @@ fun QuizCompleteScreen(
         Text(
             text = "练习完成！",
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -434,38 +457,40 @@ fun QuizCompleteScreen(
         // 成绩统计
         Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            )
+            colors =
+                CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                ),
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
                     text = "$accuracy%",
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     text = "正确率",
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.bodyLarge,
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                    horizontalArrangement = Arrangement.SpaceEvenly,
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = "$correctCount",
                             style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
                         )
                         Text("正确", style = MaterialTheme.typography.bodySmall)
                     }
@@ -473,7 +498,7 @@ fun QuizCompleteScreen(
                         Text(
                             text = "${totalQuestions - correctCount}",
                             style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
                         )
                         Text("错误", style = MaterialTheme.typography.bodySmall)
                     }
@@ -481,7 +506,7 @@ fun QuizCompleteScreen(
                         Text(
                             text = "$totalQuestions",
                             style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
                         )
                         Text("总题数", style = MaterialTheme.typography.bodySmall)
                     }
@@ -493,9 +518,10 @@ fun QuizCompleteScreen(
 
         Button(
             onClick = onRestart,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
         ) {
             Text("再练一次")
         }
@@ -504,9 +530,10 @@ fun QuizCompleteScreen(
 
         OutlinedButton(
             onClick = onBack,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
         ) {
             Text("返回首页")
         }

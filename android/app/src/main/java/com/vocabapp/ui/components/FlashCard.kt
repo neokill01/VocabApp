@@ -19,28 +19,29 @@ fun FlashCard(
     word: Word,
     isFlipped: Boolean,
     onFlip: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val rotation by animateFloatAsState(
         targetValue = if (isFlipped) 180f else 0f,
         animationSpec = tween(durationMillis = 400),
-        label = "card_flip"
+        label = "card_flip",
     )
 
     Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(300.dp)
-            .clickable { onFlip() }
-            .graphicsLayer {
-                rotationY = rotation
-                cameraDistance = 12f * density
-            },
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .height(300.dp)
+                .clickable { onFlip() }
+                .graphicsLayer {
+                    rotationY = rotation
+                    cameraDistance = 12f * density
+                },
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
         Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             if (rotation <= 90f) {
                 // 正面 - 显示单词
@@ -56,17 +57,18 @@ fun FlashCard(
 @Composable
 fun FrontSide(word: Word) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = word.word,
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
 
         word.phonetic?.let {
@@ -74,7 +76,7 @@ fun FrontSide(word: Word) {
             Text(
                 text = it,
                 style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
@@ -83,7 +85,7 @@ fun FrontSide(word: Word) {
         Text(
             text = "点击翻转查看释义",
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -91,18 +93,20 @@ fun FrontSide(word: Word) {
 @Composable
 fun BackSide(word: Word) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp)
-            .graphicsLayer { rotationY = 180f },  // 翻转文字方向
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(24.dp)
+                .graphicsLayer { rotationY = 180f },
+        // 翻转文字方向
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = word.meaningCn,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
         )
 
         word.exampleEn?.let {
@@ -111,7 +115,7 @@ fun BackSide(word: Word) {
                 text = it,
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
@@ -121,7 +125,7 @@ fun BackSide(word: Word) {
                 text = it,
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }

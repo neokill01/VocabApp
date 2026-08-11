@@ -8,7 +8,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -19,7 +18,7 @@ import com.vocabapp.viewmodel.LearnViewModel
 @Composable
 fun LearnScreen(
     onBack: () -> Unit,
-    viewModel: LearnViewModel = hiltViewModel()
+    viewModel: LearnViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -37,17 +36,17 @@ fun LearnScreen(
                     Text(
                         text = "${uiState.completedCount}/${uiState.words.size}",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.padding(end = 16.dp)
+                        modifier = Modifier.padding(end = 16.dp),
                     )
-                }
+                },
             )
-        }
+        },
     ) { paddingValues ->
         when {
             uiState.isLoading -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     CircularProgressIndicator()
                 }
@@ -57,14 +56,14 @@ fun LearnScreen(
                 SessionCompleteScreen(
                     totalWords = uiState.words.size,
                     onRestart = { viewModel.resetSession() },
-                    onBack = onBack
+                    onBack = onBack,
                 )
             }
 
             uiState.words.isEmpty() -> {
                 Box(
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text("暂无待学习单词", style = MaterialTheme.typography.bodyLarge)
                 }
@@ -72,18 +71,20 @@ fun LearnScreen(
 
             else -> {
                 Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .padding(paddingValues)
+                            .padding(16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     // 进度条
                     LinearProgressIndicator(
                         progress = { viewModel.getProgress() },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(6.dp),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .height(6.dp),
                     )
 
                     Spacer(modifier = Modifier.height(24.dp))
@@ -93,7 +94,7 @@ fun LearnScreen(
                         FlashCard(
                             word = word,
                             isFlipped = uiState.isFlipped,
-                            onFlip = { viewModel.flipCard() }
+                            onFlip = { viewModel.flipCard() },
                         )
                     }
 
@@ -104,39 +105,39 @@ fun LearnScreen(
                         Text(
                             text = "你对这个单词的掌握程度：",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceEvenly
+                            horizontalArrangement = Arrangement.SpaceEvenly,
                         ) {
                             ReviewButton(
                                 text = "不认识",
                                 color = MaterialTheme.colorScheme.error,
                                 enabled = !uiState.isSubmitting,
-                                onClick = { viewModel.submitReview(1) }
+                                onClick = { viewModel.submitReview(1) },
                             )
                             ReviewButton(
                                 text = "模糊",
                                 color = MaterialTheme.colorScheme.tertiary,
                                 enabled = !uiState.isSubmitting,
-                                onClick = { viewModel.submitReview(3) }
+                                onClick = { viewModel.submitReview(3) },
                             )
                             ReviewButton(
                                 text = "认识",
                                 color = MaterialTheme.colorScheme.primary,
                                 enabled = !uiState.isSubmitting,
-                                onClick = { viewModel.submitReview(5) }
+                                onClick = { viewModel.submitReview(5) },
                             )
                         }
                     } else {
                         Text(
                             text = "点击卡片翻转",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -150,13 +151,13 @@ fun ReviewButton(
     text: String,
     color: androidx.compose.ui.graphics.Color,
     enabled: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Button(
         onClick = onClick,
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(containerColor = color),
-        modifier = Modifier.width(100.dp)
+        modifier = Modifier.width(100.dp),
     ) {
         Text(text)
     }
@@ -166,20 +167,21 @@ fun ReviewButton(
 fun SessionCompleteScreen(
     totalWords: Int,
     onRestart: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Icon(
             Icons.Default.CheckCircle,
             contentDescription = null,
             modifier = Modifier.size(80.dp),
-            tint = MaterialTheme.colorScheme.primary
+            tint = MaterialTheme.colorScheme.primary,
         )
 
         Spacer(modifier = Modifier.height(24.dp))
@@ -187,7 +189,7 @@ fun SessionCompleteScreen(
         Text(
             text = "学习完成！",
             style = MaterialTheme.typography.headlineMedium,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -195,16 +197,17 @@ fun SessionCompleteScreen(
         Text(
             text = "本轮学习了 $totalWords 个单词",
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         Spacer(modifier = Modifier.height(32.dp))
 
         Button(
             onClick = onRestart,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
         ) {
             Text("继续学习")
         }
@@ -213,9 +216,10 @@ fun SessionCompleteScreen(
 
         OutlinedButton(
             onClick = onBack,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
         ) {
             Text("返回首页")
         }

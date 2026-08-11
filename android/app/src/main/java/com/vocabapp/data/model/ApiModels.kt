@@ -7,26 +7,27 @@ import com.google.gson.annotations.SerializedName
 data class RegisterRequest(
     val username: String,
     val email: String,
-    val password: String
+    val password: String,
 )
 
 data class LoginRequest(
     val email: String,
-    val password: String
+    val password: String,
 )
 
 data class ReviewRequest(
     @SerializedName("word_id") val wordId: Int,
-    val quality: Int  // 0-5
+    // 0-5
+    val quality: Int,
 )
 
 data class SendCodeRequest(
-    val phone: String
+    val phone: String,
 )
 
 data class PhoneLoginRequest(
     val phone: String,
-    val code: String
+    val code: String,
 )
 
 // ===== 响应模型 =====
@@ -34,22 +35,22 @@ data class PhoneLoginRequest(
 data class AuthResponse(
     val message: String,
     val user: User,
-    val token: String
+    val token: String,
 )
 
 data class SendCodeResponse(
     val message: String,
-    val expiresIn: Int
+    val expiresIn: Int,
 )
 
 data class UserResponse(
-    val user: User
+    val user: User,
 )
 
 data class User(
     val id: Int,
     val username: String,
-    val email: String
+    val email: String,
 )
 
 data class Word(
@@ -61,40 +62,40 @@ data class Word(
     @SerializedName("example_cn") val exampleCn: String?,
     val difficulty: Int,
     val category: String?,
-    @SerializedName("user_word") val userWord: UserWordInfo? = null
+    @SerializedName("user_word") val userWord: UserWordInfo? = null,
 )
 
 data class UserWordInfo(
     val status: String,
     @SerializedName("ease_factor") val easeFactor: Double? = null,
     @SerializedName("interval_days") val intervalDays: Int? = null,
-    @SerializedName("review_count") val reviewCount: Int? = null
+    @SerializedName("review_count") val reviewCount: Int? = null,
 )
 
 data class WordListResponse(
     val words: List<Word>,
-    val pagination: Pagination
+    val pagination: Pagination,
 )
 
 data class Pagination(
     val total: Int,
     val page: Int,
     val limit: Int,
-    @SerializedName("total_pages") val totalPages: Int
+    @SerializedName("total_pages") val totalPages: Int,
 )
 
 data class WordResponse(
-    val word: Word
+    val word: Word,
 )
 
 data class DailyWordsResponse(
     val words: List<Word>,
-    val total: Int
+    val total: Int,
 )
 
 data class ReviewResponse(
     val message: String,
-    @SerializedName("user_word") val userWord: UserWordUpdate
+    @SerializedName("user_word") val userWord: UserWordUpdate,
 )
 
 data class UserWordUpdate(
@@ -102,7 +103,7 @@ data class UserWordUpdate(
     @SerializedName("ease_factor") val easeFactor: Double,
     @SerializedName("interval_days") val intervalDays: Int,
     @SerializedName("next_review_at") val nextReviewAt: String,
-    @SerializedName("review_count") val reviewCount: Int
+    @SerializedName("review_count") val reviewCount: Int,
 )
 
 data class ProgressStatusResponse(
@@ -112,19 +113,19 @@ data class ProgressStatusResponse(
     val learning: Int,
     val review: Int,
     val new: Int,
-    val progress: Int
+    val progress: Int,
 )
 
 data class TodayProgressResponse(
     val today: TodayRecord,
-    @SerializedName("pending_review") val pendingReview: Int
+    @SerializedName("pending_review") val pendingReview: Int,
 )
 
 data class TodayRecord(
     @SerializedName("new_words") val newWords: Int,
     @SerializedName("reviewed_words") val reviewedWords: Int,
     @SerializedName("correct_rate") val correctRate: Double?,
-    @SerializedName("study_seconds") val studySeconds: Int
+    @SerializedName("study_seconds") val studySeconds: Int,
 )
 
 data class StatsSummaryResponse(
@@ -134,11 +135,11 @@ data class StatsSummaryResponse(
     @SerializedName("total_reviews") val totalReviews: Int,
     val accuracy: Int,
     @SerializedName("study_days") val studyDays: Int,
-    @SerializedName("study_hours") val studyHours: Double
+    @SerializedName("study_hours") val studyHours: Double,
 )
 
 data class WeeklyStatsResponse(
-    val weekly: List<DailyStats>
+    val weekly: List<DailyStats>,
 )
 
 data class DailyStats(
@@ -146,10 +147,10 @@ data class DailyStats(
     @SerializedName("new_words") val newWords: Int,
     @SerializedName("reviewed_words") val reviewedWords: Int,
     @SerializedName("correct_rate") val correctRate: Double,
-    @SerializedName("study_seconds") val studySeconds: Int
+    @SerializedName("study_seconds") val studySeconds: Int,
 )
 
 data class StreakResponse(
     val streak: Int,
-    @SerializedName("max_streak") val maxStreak: Int
+    @SerializedName("max_streak") val maxStreak: Int,
 )

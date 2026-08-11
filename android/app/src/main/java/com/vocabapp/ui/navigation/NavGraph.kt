@@ -23,7 +23,7 @@ object Routes {
 @Composable
 fun AppNavGraph(
     navController: NavHostController,
-    startDestination: String = Routes.LOGIN
+    startDestination: String = Routes.LOGIN,
 ) {
     NavHost(navController = navController, startDestination = startDestination) {
         composable(Routes.LOGIN) {
@@ -33,7 +33,7 @@ fun AppNavGraph(
                     navController.navigate(Routes.HOME) {
                         popUpTo(Routes.LOGIN) { inclusive = true }
                     }
-                }
+                },
             )
         }
 
@@ -44,7 +44,7 @@ fun AppNavGraph(
                     navController.navigate(Routes.HOME) {
                         popUpTo(Routes.LOGIN) { inclusive = true }
                     }
-                }
+                },
             )
         }
 
@@ -57,25 +57,25 @@ fun AppNavGraph(
                     navController.navigate(Routes.LOGIN) {
                         popUpTo(0) { inclusive = true }
                     }
-                }
+                },
             )
         }
 
         composable(Routes.LEARN) {
             LearnScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
             )
         }
 
         composable(Routes.QUIZ) {
             QuizScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
             )
         }
 
         composable(Routes.STATS) {
             StatsScreen(
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
             )
         }
     }

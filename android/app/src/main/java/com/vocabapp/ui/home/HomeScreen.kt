@@ -22,7 +22,7 @@ fun HomeScreen(
     onNavigateToQuiz: () -> Unit,
     onNavigateToStats: () -> Unit,
     onLogout: () -> Unit,
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -37,24 +37,25 @@ fun HomeScreen(
                     IconButton(onClick = onLogout) {
                         Icon(Icons.Default.Logout, contentDescription = "退出")
                     }
-                }
+                },
             )
-        }
+        },
     ) { paddingValues ->
         if (uiState.isLoading) {
             Box(
                 modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
             }
         } else {
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                        .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 // 今日学习概览
                 item {
@@ -66,7 +67,7 @@ fun HomeScreen(
                     QuickActionsCard(
                         onLearn = onNavigateToLearn,
                         onQuiz = onNavigateToQuiz,
-                        onStats = onNavigateToStats
+                        onStats = onNavigateToStats,
                     )
                 }
 
@@ -83,7 +84,7 @@ fun HomeScreen(
                         Text(
                             text = "今日单词",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
                         )
                     }
 
@@ -100,22 +101,23 @@ fun HomeScreen(
 fun TodayOverviewCard(uiState: com.vocabapp.viewmodel.HomeUiState) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        )
+        colors =
+            CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer,
+            ),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = "今日学习",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
 
                 // 连续打卡
@@ -124,13 +126,13 @@ fun TodayOverviewCard(uiState: com.vocabapp.viewmodel.HomeUiState) {
                         Icon(
                             Icons.Default.LocalFireDepartment,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "${streak.streak} 天",
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.Bold,
                         )
                     }
                 }
@@ -140,19 +142,19 @@ fun TodayOverviewCard(uiState: com.vocabapp.viewmodel.HomeUiState) {
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 StatItem(
                     label = "新学",
-                    value = "${uiState.todayProgress?.today?.newWords ?: 0}"
+                    value = "${uiState.todayProgress?.today?.newWords ?: 0}",
                 )
                 StatItem(
                     label = "复习",
-                    value = "${uiState.todayProgress?.today?.reviewedWords ?: 0}"
+                    value = "${uiState.todayProgress?.today?.reviewedWords ?: 0}",
                 )
                 StatItem(
                     label = "待复习",
-                    value = "${uiState.todayProgress?.pendingReview ?: 0}"
+                    value = "${uiState.todayProgress?.pendingReview ?: 0}",
                 )
             }
         }
@@ -160,17 +162,20 @@ fun TodayOverviewCard(uiState: com.vocabapp.viewmodel.HomeUiState) {
 }
 
 @Composable
-fun StatItem(label: String, value: String) {
+fun StatItem(
+    label: String,
+    value: String,
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = value,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
         )
         Text(
             text = label,
-            style = MaterialTheme.typography.bodySmall
+            style = MaterialTheme.typography.bodySmall,
         )
     }
 }
@@ -179,36 +184,36 @@ fun StatItem(label: String, value: String) {
 fun QuickActionsCard(
     onLearn: () -> Unit,
     onQuiz: () -> Unit,
-    onStats: () -> Unit
+    onStats: () -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = "开始学习",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 ActionButton(
                     icon = Icons.Default.School,
                     label = "闪卡学习",
-                    onClick = onLearn
+                    onClick = onLearn,
                 )
                 ActionButton(
                     icon = Icons.Default.Quiz,
                     label = "练习模式",
-                    onClick = onQuiz
+                    onClick = onQuiz,
                 )
                 ActionButton(
                     icon = Icons.Default.BarChart,
                     label = "学习统计",
-                    onClick = onStats
+                    onClick = onStats,
                 )
             }
         }
@@ -219,14 +224,14 @@ fun QuickActionsCard(
 fun ActionButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         FilledTonalIconButton(
             onClick = onClick,
-            modifier = Modifier.size(56.dp)
+            modifier = Modifier.size(56.dp),
         ) {
             Icon(icon, contentDescription = label, modifier = Modifier.size(28.dp))
         }
@@ -242,23 +247,24 @@ fun ProgressCard(progress: com.vocabapp.data.model.ProgressStatusResponse) {
             Text(
                 text = "学习进度",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Bold,
             )
 
             Spacer(modifier = Modifier.height(12.dp))
 
             LinearProgressIndicator(
                 progress = { progress.progress / 100f },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(8.dp),
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text("已掌握: ${progress.mastered}", style = MaterialTheme.typography.bodySmall)
                 Text("${progress.progress}%", style = MaterialTheme.typography.bodySmall)
@@ -268,7 +274,7 @@ fun ProgressCard(progress: com.vocabapp.data.model.ProgressStatusResponse) {
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
                 StatItem(label = "总词数", value = "${progress.totalWords}")
                 StatItem(label = "已学习", value = "${progress.learned}")
@@ -282,29 +288,30 @@ fun ProgressCard(progress: com.vocabapp.data.model.ProgressStatusResponse) {
 fun WordPreviewCard(word: com.vocabapp.data.model.Word) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Column {
                 Text(
                     text = word.word,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
                 word.phonetic?.let {
                     Text(
                         text = it,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
             Text(
                 text = word.meaningCn,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }

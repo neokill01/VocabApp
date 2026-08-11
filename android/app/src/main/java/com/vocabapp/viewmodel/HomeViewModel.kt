@@ -17,43 +17,45 @@ data class HomeUiState(
     val progress: ProgressStatusResponse? = null,
     val todayProgress: TodayProgressResponse? = null,
     val streak: StreakResponse? = null,
-    val error: String? = null
+    val error: String? = null,
 )
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(
-    private val wordRepository: WordRepository,
-    private val statsRepository: StatsRepository
-) : ViewModel() {
+class HomeViewModel
+    @Inject
+    constructor(
+        private val wordRepository: WordRepository,
+        private val statsRepository: StatsRepository,
+    ) : ViewModel() {
+        private val _uiState = MutableStateFlow(HomeUiState())
+        val uiState: StateFlow<HomeUiState> = _uiState
 
-    private val _uiState = MutableStateFlow(HomeUiState())
-    val uiState: StateFlow<HomeUiState> = _uiState
+        init {
+            loadData()
+        }
 
-    init {
-        loadData()
-    }
+        fun loadData() {
+            viewModelScope.launch {
+                _uiState.value = _uiState.value.copy(isLoading = true)
 
-    fun loadData() {
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+                // 并行加载数据
+                val dailyResult = wordRepository.getDailyWords(limit = 10)
+                val progressResult = statsRepository.getProgressStatus()
+                val todayResult = statsRepository.getTodayProgress()
+                val streakResult = statsRepository.getStreak()
 
-            // 并行加载数据
-            val dailyResult = wordRepository.getDailyWords(limit = 10)
-            val progressResult = statsRepository.getProgressStatus()
-            val todayResult = statsRepository.getTodayProgress()
-            val streakResult = statsRepository.getStreak()
+                _uiState.value =
+                    _uiState.value.copy(
+                        isLoading = false,
+                        todayWords = dailyResult.getOrNull()?.words ?: emptyList(),
+                        progress = progressResult.getOrNull(),
+                        todayProgress = todayResult.getOrNull(),
+                        streak = streakResult.getOrNull(),
+                    )
+            }
+        }
 
-            _uiState.value = _uiState.value.copy(
-                isLoading = false,
-                todayWords = dailyResult.getOrNull()?.words ?: emptyList(),
-                progress = progressResult.getOrNull(),
-                todayProgress = todayResult.getOrNull(),
-                streak = streakResult.getOrNull()
-            )
+        fun refresh() {
+            loadData()
         }
     }
-
-    fun refresh() {
-        loadData()
-    }
-}

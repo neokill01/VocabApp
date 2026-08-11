@@ -5,20 +5,27 @@ import retrofit2.Response
 import retrofit2.http.*
 
 interface ApiService {
-
     // ===== 认证 =====
 
     @POST("api/auth/register")
-    suspend fun register(@Body request: RegisterRequest): Response<AuthResponse>
+    suspend fun register(
+        @Body request: RegisterRequest,
+    ): Response<AuthResponse>
 
     @POST("api/auth/login")
-    suspend fun login(@Body request: LoginRequest): Response<AuthResponse>
+    suspend fun login(
+        @Body request: LoginRequest,
+    ): Response<AuthResponse>
 
     @POST("api/auth/send-code")
-    suspend fun sendCode(@Body request: SendCodeRequest): Response<SendCodeResponse>
+    suspend fun sendCode(
+        @Body request: SendCodeRequest,
+    ): Response<SendCodeResponse>
 
     @POST("api/auth/phone-login")
-    suspend fun phoneLogin(@Body request: PhoneLoginRequest): Response<AuthResponse>
+    suspend fun phoneLogin(
+        @Body request: PhoneLoginRequest,
+    ): Response<AuthResponse>
 
     @GET("api/auth/profile")
     suspend fun getProfile(): Response<UserResponse>
@@ -31,22 +38,26 @@ interface ApiService {
         @Query("limit") limit: Int = 20,
         @Query("category") category: String? = null,
         @Query("difficulty") difficulty: Int? = null,
-        @Query("search") search: String? = null
+        @Query("search") search: String? = null,
     ): Response<WordListResponse>
 
     @GET("api/words/daily")
     suspend fun getDailyWords(
         @Query("limit") limit: Int = 20,
-        @Query("type") type: String = "all"
+        @Query("type") type: String = "all",
     ): Response<DailyWordsResponse>
 
     @GET("api/words/{id}")
-    suspend fun getWordById(@Path("id") id: Int): Response<WordResponse>
+    suspend fun getWordById(
+        @Path("id") id: Int,
+    ): Response<WordResponse>
 
     // ===== 学习进度 =====
 
     @POST("api/progress/review")
-    suspend fun submitReview(@Body request: ReviewRequest): Response<ReviewResponse>
+    suspend fun submitReview(
+        @Body request: ReviewRequest,
+    ): Response<ReviewResponse>
 
     @GET("api/progress/status")
     suspend fun getProgressStatus(): Response<ProgressStatusResponse>

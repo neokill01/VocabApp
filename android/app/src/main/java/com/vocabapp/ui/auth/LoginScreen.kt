@@ -18,7 +18,7 @@ import com.vocabapp.viewmodel.AuthViewModel
 fun LoginScreen(
     onNavigateToRegister: () -> Unit,
     onLoginSuccess: () -> Unit,
-    viewModel: AuthViewModel = hiltViewModel()
+    viewModel: AuthViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var phone by remember { mutableStateOf("") }
@@ -34,23 +34,24 @@ fun LoginScreen(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         // 标题
         Text(
             text = "VocabApp",
             style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
         )
 
         Text(
             text = "英语单词记忆",
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
         Spacer(modifier = Modifier.height(48.dp))
@@ -64,7 +65,7 @@ fun LoginScreen(
                 onCodeChange = { code = it },
                 uiState = uiState,
                 onSendCode = { viewModel.sendCode(phone) },
-                onLogin = { viewModel.phoneLogin(phone, code) }
+                onLogin = { viewModel.phoneLogin(phone, code) },
             )
         } else {
             // ===== 邮箱 + 密码登录 =====
@@ -74,7 +75,7 @@ fun LoginScreen(
                 onEmailChange = { email = it },
                 onPasswordChange = { password = it },
                 uiState = uiState,
-                onLogin = { viewModel.login(email, password) }
+                onLogin = { viewModel.login(email, password) },
             )
         }
 
@@ -85,7 +86,7 @@ fun LoginScreen(
             Text(
                 text = error,
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -120,7 +121,7 @@ private fun PhoneLoginContent(
     onCodeChange: (String) -> Unit,
     uiState: com.vocabapp.viewmodel.AuthUiState,
     onSendCode: () -> Unit,
-    onLogin: () -> Unit
+    onLogin: () -> Unit,
 ) {
     // 手机号输入
     OutlinedTextField(
@@ -128,12 +129,13 @@ private fun PhoneLoginContent(
         onValueChange = { onPhoneChange(it.filter { c -> c.isDigit() }) },
         label = { Text("手机号") },
         modifier = Modifier.fillMaxWidth(),
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Phone,
-            imeAction = ImeAction.Next
-        ),
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Phone,
+                imeAction = ImeAction.Next,
+            ),
         singleLine = true,
-        prefix = { Text("+86 ") }
+        prefix = { Text("+86 ") },
     )
 
     Spacer(modifier = Modifier.height(16.dp))
@@ -141,31 +143,33 @@ private fun PhoneLoginContent(
     // 验证码输入 + 获取按钮
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         OutlinedTextField(
             value = code,
             onValueChange = { onCodeChange(it.filter { c -> c.isDigit() }.take(6)) },
             label = { Text("验证码") },
             modifier = Modifier.weight(1f),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Number,
-                imeAction = ImeAction.Done
-            ),
-            singleLine = true
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done,
+                ),
+            singleLine = true,
         )
 
         Spacer(modifier = Modifier.width(12.dp))
 
         Button(
             onClick = onSendCode,
-            enabled = !uiState.isLoading &&
+            enabled =
+                !uiState.isLoading &&
                     phone.length == 11 &&
                     uiState.countdown == 0,
-            modifier = Modifier.height(56.dp)
+            modifier = Modifier.height(56.dp),
         ) {
             Text(
-                text = if (uiState.countdown > 0) "${uiState.countdown}s" else "获取验证码"
+                text = if (uiState.countdown > 0) "${uiState.countdown}s" else "获取验证码",
             )
         }
     }
@@ -175,17 +179,19 @@ private fun PhoneLoginContent(
     // 登录按钮
     Button(
         onClick = onLogin,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp),
-        enabled = !uiState.isLoading &&
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+        enabled =
+            !uiState.isLoading &&
                 phone.length == 11 &&
-                code.length == 6
+                code.length == 6,
     ) {
         if (uiState.isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(24.dp),
-                color = MaterialTheme.colorScheme.onPrimary
+                color = MaterialTheme.colorScheme.onPrimary,
             )
         } else {
             Text("登录")
@@ -197,7 +203,7 @@ private fun PhoneLoginContent(
     Text(
         text = "未注册手机号将自动创建账号",
         style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
@@ -208,7 +214,7 @@ private fun EmailLoginContent(
     onEmailChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
     uiState: com.vocabapp.viewmodel.AuthUiState,
-    onLogin: () -> Unit
+    onLogin: () -> Unit,
 ) {
     // 邮箱输入
     OutlinedTextField(
@@ -216,11 +222,12 @@ private fun EmailLoginContent(
         onValueChange = onEmailChange,
         label = { Text("邮箱") },
         modifier = Modifier.fillMaxWidth(),
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Email,
-            imeAction = ImeAction.Next
-        ),
-        singleLine = true
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Email,
+                imeAction = ImeAction.Next,
+            ),
+        singleLine = true,
     )
 
     Spacer(modifier = Modifier.height(16.dp))
@@ -232,11 +239,12 @@ private fun EmailLoginContent(
         label = { Text("密码") },
         modifier = Modifier.fillMaxWidth(),
         visualTransformation = PasswordVisualTransformation(),
-        keyboardOptions = KeyboardOptions(
-            keyboardType = KeyboardType.Password,
-            imeAction = ImeAction.Done
-        ),
-        singleLine = true
+        keyboardOptions =
+            KeyboardOptions(
+                keyboardType = KeyboardType.Password,
+                imeAction = ImeAction.Done,
+            ),
+        singleLine = true,
     )
 
     Spacer(modifier = Modifier.height(24.dp))
@@ -244,17 +252,19 @@ private fun EmailLoginContent(
     // 登录按钮
     Button(
         onClick = onLogin,
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(50.dp),
-        enabled = !uiState.isLoading &&
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+        enabled =
+            !uiState.isLoading &&
                 email.isNotBlank() &&
-                password.isNotBlank()
+                password.isNotBlank(),
     ) {
         if (uiState.isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(24.dp),
-                color = MaterialTheme.colorScheme.onPrimary
+                color = MaterialTheme.colorScheme.onPrimary,
             )
         } else {
             Text("登录")

@@ -13,40 +13,47 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class RetrofitClient @Inject constructor(
-    private val tokenManager: TokenManager
-) {
-    companion object {
-        // 模拟器访问本机用 10.0.2.2，真机需替换为实际 IP
-        private const val BASE_URL = "http://10.0.2.2:3000/"
-    }
+class RetrofitClient
+    @Inject
+    constructor(
+        private val tokenManager: TokenManager,
+    ) {
+        companion object {
+            // 模拟器访问本机用 10.0.2.2，真机需替换为实际 IP
+            private const val BASE_URL = "http://10.0.2.2:3000/"
+        }
 
-    private val authInterceptor = Interceptor { chain ->
-        val token = runBlocking { tokenManager.token.firstOrNull() }
-        val request = chain.request().newBuilder().apply {
-            token?.let {
-                addHeader("Authorization", "Bearer $it")
+        private val authInterceptor =
+            Interceptor { chain ->
+                val token = runBlocking { tokenManager.token.firstOrNull() }
+                val request =
+                    chain.request().newBuilder().apply {
+                        token?.let {
+                            addHeader("Authorization", "Bearer $it")
+                        }
+                    }.build()
+                chain.proceed(request)
             }
-        }.build()
-        chain.proceed(request)
+
+        private val loggingInterceptor =
+            HttpLoggingInterceptor().apply {
+                level = HttpLoggingInterceptor.Level.BODY
+            }
+
+        private val okHttpClient =
+            OkHttpClient.Builder()
+                .addInterceptor(authInterceptor)
+                .addInterceptor(loggingInterceptor)
+                .connectTimeout(30, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .build()
+
+        private val retrofit =
+            Retrofit.Builder()
+                .baseUrl(BASE_URL)
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+
+        val api: ApiService = retrofit.create(ApiService::class.java)
     }
-
-    private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
-    }
-
-    private val okHttpClient = OkHttpClient.Builder()
-        .addInterceptor(authInterceptor)
-        .addInterceptor(loggingInterceptor)
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .build()
-
-    private val retrofit = Retrofit.Builder()
-        .baseUrl(BASE_URL)
-        .client(okHttpClient)
-        .addConverterFactory(GsonConverterFactory.create())
-        .build()
-
-    val api: ApiService = retrofit.create(ApiService::class.java)
-}

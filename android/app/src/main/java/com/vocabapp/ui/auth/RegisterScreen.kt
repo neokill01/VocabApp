@@ -18,7 +18,7 @@ import com.vocabapp.viewmodel.AuthViewModel
 fun RegisterScreen(
     onNavigateToLogin: () -> Unit,
     onRegisterSuccess: () -> Unit,
-    viewModel: AuthViewModel = hiltViewModel()
+    viewModel: AuthViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var username by remember { mutableStateOf("") }
@@ -34,16 +34,17 @@ fun RegisterScreen(
     }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(24.dp),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
+        verticalArrangement = Arrangement.Center,
     ) {
         Text(
             text = "创建账号",
             style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
         )
 
         Spacer(modifier = Modifier.height(32.dp))
@@ -54,7 +55,7 @@ fun RegisterScreen(
             label = { Text("用户名") },
             modifier = Modifier.fillMaxWidth(),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
-            singleLine = true
+            singleLine = true,
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -64,11 +65,12 @@ fun RegisterScreen(
             onValueChange = { email = it },
             label = { Text("邮箱") },
             modifier = Modifier.fillMaxWidth(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Email,
-                imeAction = ImeAction.Next
-            ),
-            singleLine = true
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next,
+                ),
+            singleLine = true,
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -79,11 +81,12 @@ fun RegisterScreen(
             label = { Text("密码") },
             modifier = Modifier.fillMaxWidth(),
             visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Next
-            ),
-            singleLine = true
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Next,
+                ),
+            singleLine = true,
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -94,11 +97,12 @@ fun RegisterScreen(
             label = { Text("确认密码") },
             modifier = Modifier.fillMaxWidth(),
             visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password,
-                imeAction = ImeAction.Done
-            ),
-            singleLine = true
+            keyboardOptions =
+                KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done,
+                ),
+            singleLine = true,
         )
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -109,7 +113,7 @@ fun RegisterScreen(
             Text(
                 text = it,
                 color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall
+                style = MaterialTheme.typography.bodySmall,
             )
             Spacer(modifier = Modifier.height(8.dp))
         }
@@ -125,19 +129,21 @@ fun RegisterScreen(
                     viewModel.register(username, email, password)
                 }
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(50.dp),
-            enabled = !uiState.isLoading &&
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(50.dp),
+            enabled =
+                !uiState.isLoading &&
                     username.isNotBlank() &&
                     email.isNotBlank() &&
                     password.isNotBlank() &&
-                    confirmPassword.isNotBlank()
+                    confirmPassword.isNotBlank(),
         ) {
             if (uiState.isLoading) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(24.dp),
-                    color = MaterialTheme.colorScheme.onPrimary
+                    color = MaterialTheme.colorScheme.onPrimary,
                 )
             } else {
                 Text("注册")

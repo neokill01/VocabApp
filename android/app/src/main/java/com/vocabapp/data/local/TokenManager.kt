@@ -15,39 +15,46 @@ import javax.inject.Singleton
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "auth_prefs")
 
 @Singleton
-class TokenManager @Inject constructor(
-    @ApplicationContext private val context: Context
-) {
-    companion object {
-        private val TOKEN_KEY = stringPreferencesKey("auth_token")
-        private val USERNAME_KEY = stringPreferencesKey("username")
-        private val EMAIL_KEY = stringPreferencesKey("email")
-    }
+class TokenManager
+    @Inject
+    constructor(
+        @ApplicationContext private val context: Context,
+    ) {
+        companion object {
+            private val TOKEN_KEY = stringPreferencesKey("auth_token")
+            private val USERNAME_KEY = stringPreferencesKey("username")
+            private val EMAIL_KEY = stringPreferencesKey("email")
+        }
 
-    val token: Flow<String?> = context.dataStore.data.map { prefs ->
-        prefs[TOKEN_KEY]
-    }
+        val token: Flow<String?> =
+            context.dataStore.data.map { prefs ->
+                prefs[TOKEN_KEY]
+            }
 
-    val username: Flow<String?> = context.dataStore.data.map { prefs ->
-        prefs[USERNAME_KEY]
-    }
+        val username: Flow<String?> =
+            context.dataStore.data.map { prefs ->
+                prefs[USERNAME_KEY]
+            }
 
-    val isLoggedIn: Flow<Boolean> = token.map { it != null }
+        val isLoggedIn: Flow<Boolean> = token.map { it != null }
 
-    suspend fun saveToken(token: String) {
-        context.dataStore.edit { prefs ->
-            prefs[TOKEN_KEY] = token
+        suspend fun saveToken(token: String) {
+            context.dataStore.edit { prefs ->
+                prefs[TOKEN_KEY] = token
+            }
+        }
+
+        suspend fun saveUserInfo(
+            username: String,
+            email: String,
+        ) {
+            context.dataStore.edit { prefs ->
+                prefs[USERNAME_KEY] = username
+                prefs[EMAIL_KEY] = email
+            }
+        }
+
+        suspend fun clearAll() {
+            context.dataStore.edit { it.clear() }
         }
     }
-
-    suspend fun saveUserInfo(username: String, email: String) {
-        context.dataStore.edit { prefs ->
-            prefs[USERNAME_KEY] = username
-            prefs[EMAIL_KEY] = email
-        }
-    }
-
-    suspend fun clearAll() {
-        context.dataStore.edit { it.clear() }
-    }
-}
