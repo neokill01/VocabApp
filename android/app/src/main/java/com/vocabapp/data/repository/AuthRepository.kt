@@ -4,6 +4,8 @@ import com.vocabapp.data.api.RetrofitClient
 import com.vocabapp.data.local.PasswordHasher
 import com.vocabapp.data.local.TokenManager
 import com.vocabapp.data.model.*
+import kotlinx.coroutines.flow.firstOrNull
+import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -14,6 +16,22 @@ class AuthRepository
         private val retrofitClient: RetrofitClient,
         private val tokenManager: TokenManager,
     ) {
+        /**
+         * 从服务端 JSON 错误体中提取可读的错误信息
+         * 服务端返回格式: {"error": "具体错误信息"}
+         */
+        private fun parseErrorMessage(
+            body: String?,
+            fallback: String,
+        ): String {
+            if (body.isNullOrBlank()) return fallback
+            return try {
+                JSONObject(body).optString("error", fallback)
+            } catch (_: Exception) {
+                fallback
+            }
+        }
+
         suspend fun register(
             username: String,
             email: String,
@@ -31,7 +49,7 @@ class AuthRepository
                     tokenManager.saveUserInfo(body.user.username, body.user.email)
                     Result.success(body)
                 } else {
-                    val error = response.errorBody()?.string() ?: "注册失败"
+                    val error = parseErrorMessage(response.errorBody()?.string(), "注册失败")
                     Result.failure(Exception(error))
                 }
             } catch (e: Exception) {
@@ -55,7 +73,7 @@ class AuthRepository
                     tokenManager.saveUserInfo(body.user.username, body.user.email)
                     Result.success(body)
                 } else {
-                    val error = response.errorBody()?.string() ?: "登录失败"
+                    val error = parseErrorMessage(response.errorBody()?.string(), "登录失败")
                     Result.failure(Exception(error))
                 }
             } catch (e: Exception) {
@@ -69,7 +87,7 @@ class AuthRepository
                 if (response.isSuccessful) {
                     Result.success(response.body()!!)
                 } else {
-                    val error = response.errorBody()?.string() ?: "发送验证码失败"
+                    val error = parseErrorMessage(response.errorBody()?.string(), "发送验证码失败")
                     Result.failure(Exception(error))
                 }
             } catch (e: Exception) {
@@ -86,10 +104,10 @@ class AuthRepository
                 if (response.isSuccessful) {
                     val body = response.body()!!
                     tokenManager.saveToken(body.token)
-                    tokenManager.saveUserInfo(body.user.username, body.user.email ?: "")
+                    tokenManager.saveUserInfo(body.user.username, body.user.email)
                     Result.success(body)
                 } else {
-                    val error = response.errorBody()?.string() ?: "登录失败"
+                    val error = parseErrorMessage(response.errorBody()?.string(), "登录失败")
                     Result.failure(Exception(error))
                 }
             } catch (e: Exception) {
@@ -102,8 +120,6 @@ class AuthRepository
         }
 
         suspend fun isLoggedIn(): Boolean {
-            var loggedIn = false
-            tokenManager.isLoggedIn.collect { loggedIn = it }
-            return loggedIn
+            return tokenManager.isLoggedIn.firstOrNull() ?: false
         }
     }

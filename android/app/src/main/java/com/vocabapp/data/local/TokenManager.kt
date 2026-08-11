@@ -46,11 +46,11 @@ class TokenManager
 
         suspend fun saveUserInfo(
             username: String,
-            email: String,
+            email: String?,
         ) {
             context.dataStore.edit { prefs ->
                 prefs[USERNAME_KEY] = username
-                prefs[EMAIL_KEY] = email
+                email?.let { prefs[EMAIL_KEY] = it }
             }
         }
 

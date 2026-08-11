@@ -120,13 +120,23 @@ fun RegisterScreen(
 
         Button(
             onClick = {
-                if (password != confirmPassword) {
-                    localError = "两次输入的密码不一致"
-                } else if (password.length < 6) {
-                    localError = "密码长度至少为 6 位"
-                } else {
-                    localError = null
-                    viewModel.register(username, email, password)
+                when {
+                    username.length < 2 || username.length > 50 -> {
+                        localError = "用户名长度需在 2-50 个字符之间"
+                    }
+                    !Regex("^[\\w.+-]+@[\\w-]+\\.[\\w.]+$").matches(email.trim()) -> {
+                        localError = "请输入有效的邮箱地址"
+                    }
+                    password != confirmPassword -> {
+                        localError = "两次输入的密码不一致"
+                    }
+                    password.length < 6 -> {
+                        localError = "密码长度至少为 6 位"
+                    }
+                    else -> {
+                        localError = null
+                        viewModel.register(username, email, password)
+                    }
                 }
             },
             modifier =

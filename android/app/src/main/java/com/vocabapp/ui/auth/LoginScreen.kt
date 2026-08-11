@@ -2,9 +2,9 @@ package com.vocabapp.ui.auth
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.*
@@ -202,10 +202,11 @@ private fun PhoneLoginContent(
                     phone.length == 11 &&
                     uiState.countdown == 0,
             modifier = Modifier.height(56.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onSecondary,
-            ),
+            colors =
+                ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.secondary,
+                    contentColor = MaterialTheme.colorScheme.onSecondary,
+                ),
         ) {
             Text(
                 text = if (uiState.countdown > 0) "${uiState.countdown}s" else "获取验证码",
@@ -227,10 +228,11 @@ private fun PhoneLoginContent(
             !uiState.isLoading &&
                 phone.length == 11 &&
                 code.length == 6,
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
     ) {
         if (uiState.isLoading) {
             CircularProgressIndicator(
@@ -305,10 +307,11 @@ private fun EmailLoginContent(
             !uiState.isLoading &&
                 email.isNotBlank() &&
                 password.isNotBlank(),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
-        ),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
     ) {
         if (uiState.isLoading) {
             CircularProgressIndicator(

@@ -3,6 +3,7 @@ package com.vocabapp.data.api
 import com.vocabapp.data.local.TokenManager
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -25,7 +26,10 @@ class RetrofitClient
 
         private val authInterceptor =
             Interceptor { chain ->
-                val token = runBlocking { tokenManager.token.firstOrNull() }
+                val token =
+                    runBlocking {
+                        withTimeoutOrNull(5_000) { tokenManager.token.firstOrNull() }
+                    }
                 val request =
                     chain.request().newBuilder().apply {
                         token?.let {
