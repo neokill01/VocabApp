@@ -260,26 +260,6 @@ SpeakerButton(
 )
 ```
 
-### 7.2 冷启动优化
-
-**问题**：APP 冷启动时，即使用户已登录，也会先显示登录页面
-
-**解决方案**：在 `MainActivity.onCreate()` 中检查 Token 状态
-
-```kotlin
-// MainActivity.kt
-val tokenManager = TokenManager(this)
-val isLoggedIn = runBlocking {
-    tokenManager.token.first() != null
-}
-val startDestination = if (isLoggedIn) Routes.HOME else Routes.LOGIN
-```
-
-**实现要点**：
-- 使用 DataStore 同步读取 Token（`runBlocking` + `first()`）
-- 通过 `remember` 缓存 `startDestination` 避免重组时重复检查
-- 已登录状态直接以 HOME 为起始页，`HomeViewModel.init` 自动加载最新数据
-
 ## 8. 数据库
 
 ### 7.1 初始化
