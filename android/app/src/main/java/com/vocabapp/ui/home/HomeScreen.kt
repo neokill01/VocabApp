@@ -9,10 +9,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocabapp.data.local.TTSManager
+import com.vocabapp.ui.components.SpeakerButton
 import com.vocabapp.viewmodel.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,6 +28,15 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val ttsManager =
+        remember {
+            TTSManager().also { it.init(context) }
+        }
+
+    DisposableEffect(Unit) {
+        onDispose { ttsManager.shutdown() }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -99,7 +111,7 @@ fun HomeScreen(
                     }
 
                     items(uiState.todayWords.take(5)) { word ->
-                        WordPreviewCard(word)
+                        WordPreviewCard(word, ttsManager)
                     }
                 }
             }
@@ -309,7 +321,10 @@ fun ProgressCard(progress: com.vocabapp.data.model.ProgressStatusResponse) {
 }
 
 @Composable
-fun WordPreviewCard(word: com.vocabapp.data.model.Word) {
+fun WordPreviewCard(
+    word: com.vocabapp.data.model.Word,
+    ttsManager: TTSManager,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -323,12 +338,18 @@ fun WordPreviewCard(word: com.vocabapp.data.model.Word) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column {
-                Text(
-                    text = word.word,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = word.word,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    SpeakerButton(word = word.word, ttsManager = ttsManager)
+                }
                 word.phonetic?.let {
                     Text(
                         text = it,

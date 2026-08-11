@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.vocabapp.data.local.TTSManager
 import com.vocabapp.data.model.Word
 
 @Composable
@@ -19,6 +20,7 @@ fun FlashCard(
     word: Word,
     isFlipped: Boolean,
     onFlip: () -> Unit,
+    ttsManager: TTSManager,
     modifier: Modifier = Modifier,
 ) {
     val rotation by animateFloatAsState(
@@ -45,7 +47,7 @@ fun FlashCard(
         ) {
             if (rotation <= 90f) {
                 // 正面 - 显示单词
-                FrontSide(word)
+                FrontSide(word, ttsManager)
             } else {
                 // 背面 - 显示释义
                 BackSide(word)
@@ -55,7 +57,10 @@ fun FlashCard(
 }
 
 @Composable
-fun FrontSide(word: Word) {
+fun FrontSide(
+    word: Word,
+    ttsManager: TTSManager,
+) {
     Column(
         modifier =
             Modifier
@@ -64,12 +69,18 @@ fun FrontSide(word: Word) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text(
-            text = word.word,
-            style = MaterialTheme.typography.headlineLarge,
-            fontWeight = FontWeight.Bold,
-            textAlign = TextAlign.Center,
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = word.word,
+                style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
+                textAlign = TextAlign.Center,
+            )
+            SpeakerButton(word = word.word, ttsManager = ttsManager)
+        }
 
         word.phonetic?.let {
             Spacer(modifier = Modifier.height(8.dp))

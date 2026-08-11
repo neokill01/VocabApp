@@ -9,11 +9,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocabapp.data.local.TTSManager
+import com.vocabapp.ui.components.SpeakerButton
 import com.vocabapp.viewmodel.QuizType
 import com.vocabapp.viewmodel.QuizViewModel
 
@@ -25,6 +28,15 @@ fun QuizScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var spellingInput by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val ttsManager =
+        remember {
+            TTSManager().also { it.init(context) }
+        }
+
+    DisposableEffect(Unit) {
+        onDispose { ttsManager.shutdown() }
+    }
 
     Scaffold(
         topBar = {
@@ -133,12 +145,18 @@ fun QuizScreen(
                                     .padding(24.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
-                            Text(
-                                text = question.word.word,
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Text(
+                                    text = question.word.word,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center,
+                                )
+                                SpeakerButton(word = question.word.word, ttsManager = ttsManager)
+                            }
                             question.word.phonetic?.let {
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(

@@ -7,10 +7,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocabapp.data.local.TTSManager
 import com.vocabapp.ui.components.FlashCard
 import com.vocabapp.viewmodel.LearnViewModel
 
@@ -21,6 +23,15 @@ fun LearnScreen(
     viewModel: LearnViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val ttsManager =
+        remember {
+            TTSManager().also { it.init(context) }
+        }
+
+    DisposableEffect(Unit) {
+        onDispose { ttsManager.shutdown() }
+    }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -105,6 +116,7 @@ fun LearnScreen(
                             word = word,
                             isFlipped = uiState.isFlipped,
                             onFlip = { viewModel.flipCard() },
+                            ttsManager = ttsManager,
                         )
                     }
 

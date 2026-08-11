@@ -2,6 +2,7 @@ package com.vocabapp.di
 
 import android.content.Context
 import com.vocabapp.data.api.RetrofitClient
+import com.vocabapp.data.local.TTSManager
 import com.vocabapp.data.local.TokenManager
 import com.vocabapp.data.repository.AuthRepository
 import com.vocabapp.data.repository.StatsRepository
@@ -49,5 +50,11 @@ object AppModule {
     @Singleton
     fun provideStatsRepository(retrofitClient: RetrofitClient): StatsRepository {
         return StatsRepository(retrofitClient)
+    }
+
+    @Provides
+    @Singleton
+    fun provideTTSManager(): TTSManager {
+        return TTSManager()
     }
 }
