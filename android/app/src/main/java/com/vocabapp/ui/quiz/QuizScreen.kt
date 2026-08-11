@@ -1,7 +1,9 @@
 package com.vocabapp.ui.quiz
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -9,6 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -17,6 +23,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vocabapp.data.local.TTSManager
 import com.vocabapp.ui.components.SpeakerButton
+import com.vocabapp.ui.theme.*
 import com.vocabapp.viewmodel.QuizType
 import com.vocabapp.viewmodel.QuizViewModel
 
@@ -116,27 +123,48 @@ fun QuizScreen(
 
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // 进度条
-                    LinearProgressIndicator(
-                        progress = viewModel.getProgress(),
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(6.dp),
-                    )
+                    // 渐变进度条
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(12.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(viewModel.getProgress())
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        colors = listOf(GradientPurpleStart, GradientPurpleEnd)
+                                    )
+                                )
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(32.dp))
 
                     // 题目
                     val question = uiState.questions[uiState.currentIndex]
 
-                    // 显示单词
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors =
-                            CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            ),
+                    // 显示单词 - 渐变卡片
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .shadow(
+                                elevation = 8.dp,
+                                shape = RoundedCornerShape(20.dp),
+                                ambientColor = GradientPurpleStart.copy(alpha = 0.2f),
+                                spotColor = GradientPurpleEnd.copy(alpha = 0.2f)
+                            )
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                Brush.horizontalGradient(
+                                    colors = listOf(GradientPurpleStart, GradientPurpleEnd)
+                                )
+                            )
                     ) {
                         Column(
                             modifier =
@@ -154,6 +182,7 @@ fun QuizScreen(
                                     style = MaterialTheme.typography.headlineMedium,
                                     fontWeight = FontWeight.Bold,
                                     textAlign = TextAlign.Center,
+                                    color = Color.White
                                 )
                                 SpeakerButton(word = question.word.word, ttsManager = ttsManager)
                             }
@@ -162,7 +191,7 @@ fun QuizScreen(
                                 Text(
                                     text = it,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = Color.White.copy(alpha = 0.9f),
                                 )
                             }
                         }
@@ -457,12 +486,31 @@ fun QuizCompleteScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            Icons.Default.EmojiEvents,
-            contentDescription = null,
-            modifier = Modifier.size(80.dp),
-            tint = MaterialTheme.colorScheme.primary,
-        )
+        // 奖杯图标 - 渐变背景
+        Box(
+            modifier = Modifier
+                .size(100.dp)
+                .shadow(
+                    elevation = 12.dp,
+                    shape = RoundedCornerShape(50.dp),
+                    ambientColor = GradientPurpleStart.copy(alpha = 0.3f),
+                    spotColor = GradientPurpleEnd.copy(alpha = 0.3f)
+                )
+                .clip(RoundedCornerShape(50.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(GradientPurpleStart, GradientPurpleEnd)
+                    )
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                Icons.Default.EmojiEvents,
+                contentDescription = null,
+                modifier = Modifier.size(56.dp),
+                tint = Color.White,
+            )
+        }
 
         Spacer(modifier = Modifier.height(24.dp))
 
@@ -474,13 +522,22 @@ fun QuizCompleteScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // 成绩统计
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors =
-                CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
+        // 成绩统计 - 渐变卡片
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .shadow(
+                    elevation = 8.dp,
+                    shape = RoundedCornerShape(20.dp),
+                    ambientColor = GradientPurpleStart.copy(alpha = 0.2f),
+                    spotColor = GradientPurpleEnd.copy(alpha = 0.2f)
+                )
+                .clip(RoundedCornerShape(20.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        colors = listOf(GradientPurpleStart, GradientPurpleEnd)
+                    )
+                )
         ) {
             Column(
                 modifier =
@@ -493,14 +550,15 @@ fun QuizCompleteScreen(
                     text = "$accuracy%",
                     style = MaterialTheme.typography.displayMedium,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = Color.White,
                 )
                 Text(
                     text = "正确率",
                     style = MaterialTheme.typography.bodyLarge,
+                    color = Color.White.copy(alpha = 0.9f),
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(20.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -511,24 +569,39 @@ fun QuizCompleteScreen(
                             text = "$correctCount",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
+                            color = Color.White,
                         )
-                        Text("正确", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            "正确",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.9f)
+                        )
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = "${totalQuestions - correctCount}",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
+                            color = Color.White,
                         )
-                        Text("错误", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            "错误",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.9f)
+                        )
                     }
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(
                             text = "$totalQuestions",
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.Bold,
+                            color = Color.White,
                         )
-                        Text("总题数", style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            "总题数",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Color.White.copy(alpha = 0.9f)
+                        )
                     }
                 }
             }
@@ -541,9 +614,20 @@ fun QuizCompleteScreen(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
+                    .height(56.dp)
+                    .shadow(
+                        elevation = 8.dp,
+                        shape = RoundedCornerShape(16.dp),
+                        ambientColor = GradientPurpleStart.copy(alpha = 0.3f),
+                        spotColor = GradientPurpleEnd.copy(alpha = 0.3f)
+                    ),
+            shape = RoundedCornerShape(16.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = GradientPurpleStart,
+                contentColor = Color.White
+            ),
         ) {
-            Text("再练一次")
+            Text("再练一次", fontWeight = FontWeight.Bold)
         }
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -553,7 +637,8 @@ fun QuizCompleteScreen(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
+                    .height(56.dp),
+            shape = RoundedCornerShape(16.dp),
         ) {
             Text("返回首页")
         }

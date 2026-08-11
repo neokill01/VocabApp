@@ -1,12 +1,18 @@
 package com.vocabapp.ui.learn
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -14,6 +20,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vocabapp.data.local.TTSManager
 import com.vocabapp.ui.components.FlashCard
+import com.vocabapp.ui.theme.*
 import com.vocabapp.viewmodel.LearnViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -97,16 +104,26 @@ fun LearnScreen(
                             .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    // 进度条
-                    LinearProgressIndicator(
-                        progress = viewModel.getProgress(),
-                        modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .height(6.dp),
-                        color = MaterialTheme.colorScheme.secondary,
-                        trackColor = MaterialTheme.colorScheme.primaryContainer,
-                    )
+                    // 渐变进度条
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(12.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(viewModel.getProgress())
+                                .fillMaxHeight()
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(
+                                    Brush.horizontalGradient(
+                                        colors = listOf(GradientPurpleStart, GradientPurpleEnd)
+                                    )
+                                )
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(24.dp))
 
@@ -136,21 +153,27 @@ fun LearnScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceEvenly,
                         ) {
-                            ReviewButton(
+                            GradientReviewButton(
                                 text = "不认识",
-                                color = MaterialTheme.colorScheme.error,
+                                gradient = Brush.horizontalGradient(
+                                    colors = listOf(AlertRed, AlertRed.copy(alpha = 0.8f))
+                                ),
                                 enabled = !uiState.isSubmitting,
                                 onClick = { viewModel.submitReview(1) },
                             )
-                            ReviewButton(
+                            GradientReviewButton(
                                 text = "模糊",
-                                color = MaterialTheme.colorScheme.tertiary,
+                                gradient = Brush.horizontalGradient(
+                                    colors = listOf(GradientSunsetStart, GradientSunsetEnd)
+                                ),
                                 enabled = !uiState.isSubmitting,
                                 onClick = { viewModel.submitReview(3) },
                             )
-                            ReviewButton(
+                            GradientReviewButton(
                                 text = "认识",
-                                color = MaterialTheme.colorScheme.primary,
+                                gradient = Brush.horizontalGradient(
+                                    colors = listOf(EnergyGreen, EnergyGreenDark)
+                                ),
                                 enabled = !uiState.isSubmitting,
                                 onClick = { viewModel.submitReview(5) },
                             )
@@ -183,6 +206,35 @@ fun ReviewButton(
         shape = MaterialTheme.shapes.large,
     ) {
         Text(text)
+    }
+}
+
+@Composable
+fun GradientReviewButton(
+    text: String,
+    gradient: Brush,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .width(100.dp)
+            .shadow(
+                elevation = 6.dp,
+                shape = RoundedCornerShape(16.dp),
+                ambientColor = Color.Black.copy(alpha = 0.15f),
+                spotColor = Color.Black.copy(alpha = 0.15f)
+            )
+            .clip(RoundedCornerShape(16.dp))
+            .background(gradient),
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.Transparent
+        ),
+    ) {
+        Text(text, color = Color.White, fontWeight = FontWeight.Bold)
     }
 }
 

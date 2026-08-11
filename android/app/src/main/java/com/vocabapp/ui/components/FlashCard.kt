@@ -2,18 +2,28 @@ package com.vocabapp.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vocabapp.data.local.TTSManager
 import com.vocabapp.data.model.Word
+import com.vocabapp.ui.theme.GradientPurpleStart
+import com.vocabapp.ui.theme.GradientPurpleEnd
+import com.vocabapp.ui.theme.GradientSunsetStart
+import com.vocabapp.ui.theme.GradientSunsetEnd
 
 @Composable
 fun FlashCard(
@@ -29,27 +39,47 @@ fun FlashCard(
         label = "card_flip",
     )
 
-    Card(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .height(300.dp)
-                .clickable { onFlip() }
-                .graphicsLayer {
-                    rotationY = rotation
-                    cameraDistance = 12f * density
-                },
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(320.dp)
+            .shadow(
+                elevation = 12.dp,
+                shape = RoundedCornerShape(24.dp),
+                ambientColor = Color.Black.copy(alpha = 0.15f),
+                spotColor = Color.Black.copy(alpha = 0.15f)
+            )
+            .clip(RoundedCornerShape(24.dp))
+            .clickable { onFlip() }
+            .graphicsLayer {
+                rotationY = rotation
+                cameraDistance = 12f * density
+            }
     ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (rotation <= 90f) {
-                // 正面 - 显示单词
+        if (rotation <= 90f) {
+            // 正面 - 显示单词 (紫色渐变)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color(0xFFF3F0FF), Color(0xFFEDE9FE))
+                        )
+                    )
+            ) {
                 FrontSide(word, ttsManager)
-            } else {
-                // 背面 - 显示释义
+            }
+        } else {
+            // 背面 - 显示释义 (橙色渐变)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(Color(0xFFFFEDD5), Color(0xFFFED7AA))
+                        )
+                    )
+            ) {
                 BackSide(word)
             }
         }

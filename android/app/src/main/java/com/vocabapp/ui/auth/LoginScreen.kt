@@ -11,6 +11,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -18,6 +22,8 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vocabapp.ui.theme.GradientPurpleStart
+import com.vocabapp.ui.theme.GradientPurpleEnd
 import com.vocabapp.viewmodel.AuthViewModel
 
 @Composable
@@ -39,110 +45,124 @@ fun LoginScreen(
         }
     }
 
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .background(MaterialTheme.colorScheme.background)
-                .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(GradientPurpleStart, GradientPurpleEnd)
+                )
+            )
     ) {
-        Surface(
-            modifier = Modifier.size(72.dp),
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.primaryContainer,
-            shadowElevation = 6.dp,
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
         ) {
-            Box(contentAlignment = Alignment.Center) {
+            // Logo
+            Box(
+                modifier = Modifier
+                    .size(88.dp)
+                    .shadow(
+                        elevation = 12.dp,
+                        shape = CircleShape,
+                        ambientColor = Color.Black.copy(alpha = 0.2f),
+                        spotColor = Color.Black.copy(alpha = 0.2f)
+                    )
+                    .clip(CircleShape)
+                    .background(Color.White),
+                contentAlignment = Alignment.Center
+            ) {
                 Icon(
                     Icons.Default.School,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(36.dp),
+                    tint = GradientPurpleStart,
+                    modifier = Modifier.size(48.dp),
                 )
             }
-        }
 
-        Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-        // 标题
-        Text(
-            text = "VocabApp",
-            style = MaterialTheme.typography.headlineLarge,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Bold,
-        )
+            // 标题
+            Text(
+                text = "VocabApp",
+                style = MaterialTheme.typography.headlineLarge,
+                color = Color.White,
+                fontWeight = FontWeight.Bold,
+            )
 
-        Text(
-            text = "英语单词记忆",
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+            Text(
+                text = "英语单词记忆",
+                style = MaterialTheme.typography.bodyLarge,
+                color = Color.White.copy(alpha = 0.9f),
+            )
 
-        Spacer(modifier = Modifier.height(48.dp))
+            Spacer(modifier = Modifier.height(48.dp))
 
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                if (uiState.loginMode == "phone") {
-                    // ===== 手机号 + 验证码登录 =====
-                    PhoneLoginContent(
-                        phone = phone,
-                        code = code,
-                        onPhoneChange = { phone = it },
-                        onCodeChange = { code = it },
-                        uiState = uiState,
-                        onSendCode = { viewModel.sendCode(phone) },
-                        onLogin = { viewModel.phoneLogin(phone, code) },
-                    )
-                } else {
-                    // ===== 邮箱 + 密码登录 =====
-                    EmailLoginContent(
-                        email = email,
-                        password = password,
-                        onEmailChange = { email = it },
-                        onPasswordChange = { password = it },
-                        uiState = uiState,
-                        onLogin = { viewModel.login(email, password) },
-                    )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+            ) {
+                Column(modifier = Modifier.padding(24.dp)) {
+                    if (uiState.loginMode == "phone") {
+                        // ===== 手机号 + 验证码登录 =====
+                        PhoneLoginContent(
+                            phone = phone,
+                            code = code,
+                            onPhoneChange = { phone = it },
+                            onCodeChange = { code = it },
+                            uiState = uiState,
+                            onSendCode = { viewModel.sendCode(phone) },
+                            onLogin = { viewModel.phoneLogin(phone, code) },
+                        )
+                    } else {
+                        // ===== 邮箱 + 密码登录 =====
+                        EmailLoginContent(
+                            email = email,
+                            password = password,
+                            onEmailChange = { email = it },
+                            onPasswordChange = { password = it },
+                            uiState = uiState,
+                            onLogin = { viewModel.login(email, password) },
+                        )
+                    }
                 }
             }
-        }
 
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // 错误提示
-        uiState.error?.let { error ->
-            Text(
-                text = error,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-            )
             Spacer(modifier = Modifier.height(8.dp))
-        }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        // 切换登录方式
-        if (uiState.loginMode == "phone") {
-            TextButton(onClick = { viewModel.switchLoginMode("email") }) {
-                Text("使用邮箱密码登录")
+            // 错误提示
+            uiState.error?.let { error ->
+                Text(
+                    text = error,
+                    color = Color(0xFFFFCDD2),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
             }
-        } else {
-            TextButton(onClick = { viewModel.switchLoginMode("phone") }) {
-                Text("使用手机号登录")
-            }
-        }
 
-        // 注册链接（邮箱模式下显示）
-        if (uiState.loginMode == "email") {
-            TextButton(onClick = onNavigateToRegister) {
-                Text("还没有账号？立即注册")
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // 切换登录方式
+            if (uiState.loginMode == "phone") {
+                TextButton(onClick = { viewModel.switchLoginMode("email") }) {
+                    Text("使用邮箱密码登录", color = Color.White)
+                }
+            } else {
+                TextButton(onClick = { viewModel.switchLoginMode("phone") }) {
+                    Text("使用手机号登录", color = Color.White)
+                }
+            }
+
+            // 注册链接（邮箱模式下显示）
+            if (uiState.loginMode == "email") {
+                TextButton(onClick = onNavigateToRegister) {
+                    Text("还没有账号？立即注册", color = Color.White)
+                }
             }
         }
     }
@@ -222,7 +242,13 @@ private fun PhoneLoginContent(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .height(50.dp),
+                .height(56.dp)
+                .shadow(
+                    elevation = 8.dp,
+                    shape = RoundedCornerShape(16.dp),
+                    ambientColor = GradientPurpleStart.copy(alpha = 0.3f),
+                    spotColor = GradientPurpleEnd.copy(alpha = 0.3f)
+                ),
         shape = RoundedCornerShape(16.dp),
         enabled =
             !uiState.isLoading &&
@@ -230,17 +256,17 @@ private fun PhoneLoginContent(
                 code.length == 6,
         colors =
             ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                containerColor = GradientPurpleStart,
+                contentColor = Color.White,
             ),
     ) {
         if (uiState.isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(24.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = Color.White,
             )
         } else {
-            Text("登录")
+            Text("登录", fontWeight = FontWeight.Bold)
         }
     }
 
@@ -301,7 +327,13 @@ private fun EmailLoginContent(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .height(50.dp),
+                .height(56.dp)
+                .shadow(
+                    elevation = 8.dp,
+                    shape = RoundedCornerShape(16.dp),
+                    ambientColor = GradientPurpleStart.copy(alpha = 0.3f),
+                    spotColor = GradientPurpleEnd.copy(alpha = 0.3f)
+                ),
         shape = RoundedCornerShape(16.dp),
         enabled =
             !uiState.isLoading &&
@@ -309,17 +341,17 @@ private fun EmailLoginContent(
                 password.isNotBlank(),
         colors =
             ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary,
+                containerColor = GradientPurpleStart,
+                contentColor = Color.White,
             ),
     ) {
         if (uiState.isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(24.dp),
-                color = MaterialTheme.colorScheme.onPrimary,
+                color = Color.White,
             )
         } else {
-            Text("登录")
+            Text("登录", fontWeight = FontWeight.Bold)
         }
     }
 }
