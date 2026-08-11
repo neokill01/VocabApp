@@ -27,9 +27,16 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text("VocabApp") },
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                        actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                 actions = {
                     IconButton(onClick = { viewModel.refresh() }) {
                         Icon(Icons.Default.Refresh, contentDescription = "刷新")
@@ -105,6 +112,7 @@ fun TodayOverviewCard(uiState: com.vocabapp.viewmodel.HomeUiState) {
             CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.primaryContainer,
             ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -186,7 +194,11 @@ fun QuickActionsCard(
     onQuiz: () -> Unit,
     onStats: () -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = "开始学习",
@@ -232,6 +244,11 @@ fun ActionButton(
         FilledTonalIconButton(
             onClick = onClick,
             modifier = Modifier.size(56.dp),
+            colors =
+                IconButtonDefaults.filledTonalIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                ),
         ) {
             Icon(icon, contentDescription = label, modifier = Modifier.size(28.dp))
         }
@@ -242,7 +259,11 @@ fun ActionButton(
 
 @Composable
 fun ProgressCard(progress: com.vocabapp.data.model.ProgressStatusResponse) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = "学习进度",
@@ -253,7 +274,7 @@ fun ProgressCard(progress: com.vocabapp.data.model.ProgressStatusResponse) {
             Spacer(modifier = Modifier.height(12.dp))
 
             LinearProgressIndicator(
-                progress = { progress.progress / 100f },
+                progress = progress.progress / 100f,
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -286,7 +307,11 @@ fun ProgressCard(progress: com.vocabapp.data.model.ProgressStatusResponse) {
 
 @Composable
 fun WordPreviewCard(word: com.vocabapp.data.model.Word) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+    ) {
         Row(
             modifier =
                 Modifier

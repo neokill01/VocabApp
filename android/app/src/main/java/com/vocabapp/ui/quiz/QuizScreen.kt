@@ -106,7 +106,7 @@ fun QuizScreen(
 
                     // 进度条
                     LinearProgressIndicator(
-                        progress = { viewModel.getProgress() },
+                        progress = viewModel.getProgress(),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
@@ -188,9 +188,10 @@ fun QuizScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChooseMeaningContent(
-    question: com.vocabapp.data.model.QuizQuestion,
+    question: com.vocabapp.viewmodel.QuizQuestion,
     selectedOption: Int?,
     isAnswered: Boolean,
     isCorrect: Boolean,
@@ -206,7 +207,7 @@ fun ChooseMeaningContent(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        question.options.forEachIndexed { index, option ->
+        for ((index, option) in question.options.withIndex()) {
             val isSelected = selectedOption == index
             val isCorrectOption = index == question.correctIndex
 
@@ -305,9 +306,10 @@ fun ChooseMeaningContent(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SpellingContent(
-    question: com.vocabapp.data.model.QuizQuestion,
+    question: com.vocabapp.viewmodel.QuizQuestion,
     userInput: String,
     onInputChange: (String) -> Unit,
     isAnswered: Boolean,

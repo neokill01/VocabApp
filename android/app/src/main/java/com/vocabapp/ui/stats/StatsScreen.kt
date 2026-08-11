@@ -315,6 +315,9 @@ fun MasteryPieChart(
 
 @Composable
 fun WeeklyChart(weekly: List<DailyStats>) {
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val tertiaryColor = MaterialTheme.colorScheme.tertiary
+
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
@@ -325,7 +328,7 @@ fun WeeklyChart(weekly: List<DailyStats>) {
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 简单的柱状图
+            // 柱状图
             val maxWords = weekly.maxOfOrNull { it.newWords + it.reviewedWords } ?: 1
 
             Row(
@@ -336,7 +339,7 @@ fun WeeklyChart(weekly: List<DailyStats>) {
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                weekly.forEach { day ->
+                for (day in weekly) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Bottom,
@@ -373,7 +376,7 @@ fun WeeklyChart(weekly: List<DailyStats>) {
                                                 .height(newHeight.dp),
                                     ) {
                                         drawRect(
-                                            color = MaterialTheme.colorScheme.primary,
+                                            color = primaryColor,
                                             size = size,
                                         )
                                     }
@@ -387,7 +390,7 @@ fun WeeklyChart(weekly: List<DailyStats>) {
                                                 .height(reviewHeight.dp),
                                     ) {
                                         drawRect(
-                                            color = MaterialTheme.colorScheme.tertiary,
+                                            color = tertiaryColor,
                                             size = size,
                                         )
                                     }
@@ -418,7 +421,7 @@ fun WeeklyChart(weekly: List<DailyStats>) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Canvas(modifier = Modifier.size(12.dp)) {
-                        drawRect(color = MaterialTheme.colorScheme.primary)
+                        drawRect(color = primaryColor)
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("新词", style = MaterialTheme.typography.bodySmall)
@@ -426,7 +429,7 @@ fun WeeklyChart(weekly: List<DailyStats>) {
                 Spacer(modifier = Modifier.width(16.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Canvas(modifier = Modifier.size(12.dp)) {
-                        drawRect(color = MaterialTheme.colorScheme.tertiary)
+                        drawRect(color = tertiaryColor)
                     }
                     Spacer(modifier = Modifier.width(4.dp))
                     Text("复习", style = MaterialTheme.typography.bodySmall)

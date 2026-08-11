@@ -1,11 +1,17 @@
 package com.vocabapp.ui.auth
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.School
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -37,15 +43,35 @@ fun LoginScreen(
         modifier =
             Modifier
                 .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
                 .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        Surface(
+            modifier = Modifier.size(72.dp),
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            shadowElevation = 6.dp,
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    Icons.Default.School,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
         // 标题
         Text(
             text = "VocabApp",
             style = MaterialTheme.typography.headlineLarge,
             color = MaterialTheme.colorScheme.primary,
+            fontWeight = FontWeight.Bold,
         )
 
         Text(
@@ -56,27 +82,36 @@ fun LoginScreen(
 
         Spacer(modifier = Modifier.height(48.dp))
 
-        if (uiState.loginMode == "phone") {
-            // ===== 手机号 + 验证码登录 =====
-            PhoneLoginContent(
-                phone = phone,
-                code = code,
-                onPhoneChange = { phone = it },
-                onCodeChange = { code = it },
-                uiState = uiState,
-                onSendCode = { viewModel.sendCode(phone) },
-                onLogin = { viewModel.phoneLogin(phone, code) },
-            )
-        } else {
-            // ===== 邮箱 + 密码登录 =====
-            EmailLoginContent(
-                email = email,
-                password = password,
-                onEmailChange = { email = it },
-                onPasswordChange = { password = it },
-                uiState = uiState,
-                onLogin = { viewModel.login(email, password) },
-            )
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                if (uiState.loginMode == "phone") {
+                    // ===== 手机号 + 验证码登录 =====
+                    PhoneLoginContent(
+                        phone = phone,
+                        code = code,
+                        onPhoneChange = { phone = it },
+                        onCodeChange = { code = it },
+                        uiState = uiState,
+                        onSendCode = { viewModel.sendCode(phone) },
+                        onLogin = { viewModel.phoneLogin(phone, code) },
+                    )
+                } else {
+                    // ===== 邮箱 + 密码登录 =====
+                    EmailLoginContent(
+                        email = email,
+                        password = password,
+                        onEmailChange = { email = it },
+                        onPasswordChange = { password = it },
+                        uiState = uiState,
+                        onLogin = { viewModel.login(email, password) },
+                    )
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(8.dp))
@@ -167,6 +202,10 @@ private fun PhoneLoginContent(
                     phone.length == 11 &&
                     uiState.countdown == 0,
             modifier = Modifier.height(56.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.secondary,
+                contentColor = MaterialTheme.colorScheme.onSecondary,
+            ),
         ) {
             Text(
                 text = if (uiState.countdown > 0) "${uiState.countdown}s" else "获取验证码",
@@ -183,10 +222,15 @@ private fun PhoneLoginContent(
             Modifier
                 .fillMaxWidth()
                 .height(50.dp),
+        shape = RoundedCornerShape(16.dp),
         enabled =
             !uiState.isLoading &&
                 phone.length == 11 &&
                 code.length == 6,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
     ) {
         if (uiState.isLoading) {
             CircularProgressIndicator(
@@ -256,10 +300,15 @@ private fun EmailLoginContent(
             Modifier
                 .fillMaxWidth()
                 .height(50.dp),
+        shape = RoundedCornerShape(16.dp),
         enabled =
             !uiState.isLoading &&
                 email.isNotBlank() &&
                 password.isNotBlank(),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+        ),
     ) {
         if (uiState.isLoading) {
             CircularProgressIndicator(

@@ -23,9 +23,17 @@ fun LearnScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
                 title = { Text("闪卡学习") },
+                colors =
+                    TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
+                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                        actionIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "返回")
@@ -80,11 +88,13 @@ fun LearnScreen(
                 ) {
                     // 进度条
                     LinearProgressIndicator(
-                        progress = { viewModel.getProgress() },
+                        progress = viewModel.getProgress(),
                         modifier =
                             Modifier
                                 .fillMaxWidth()
                                 .height(6.dp),
+                        color = MaterialTheme.colorScheme.secondary,
+                        trackColor = MaterialTheme.colorScheme.primaryContainer,
                     )
 
                     Spacer(modifier = Modifier.height(24.dp))
@@ -158,6 +168,7 @@ fun ReviewButton(
         enabled = enabled,
         colors = ButtonDefaults.buttonColors(containerColor = color),
         modifier = Modifier.width(100.dp),
+        shape = MaterialTheme.shapes.large,
     ) {
         Text(text)
     }
@@ -173,7 +184,8 @@ fun SessionCompleteScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(24.dp)
+                .padding(top = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
